@@ -1216,7 +1216,8 @@ const SCREENS=[
   {id:'causal',    grp:'Análisis',    n:'08',icon:'◉',label:'Red causal'},
   {id:'results',   grp:'Salidas',     n:'09',icon:'▚',label:'Resultados'},
   {id:'report',    grp:'Salidas',     n:'10',icon:'▤',label:'Reporte'},
-  {id:'pma',       grp:'Manejo',      n:'11',icon:'❖',label:'Plan de Manejo'}
+  {id:'pma',       grp:'Manejo',      n:'11',icon:'❖',label:'Plan de Manejo'},
+  {id:'review',    grp:'Manejo',      n:'12',icon:'✔',label:'Revisión (IA)'}
 ];
 const Nav={
   render(){
@@ -3239,6 +3240,155 @@ const PMAExport={
     PMAExport._dlWord('plan_de_manejo','Plan de Manejo Ambiental (completo)',body);
   }
 };
+
+/* ============================================================
+   12. REVISIÓN (apoyo de consistencia y buenas prácticas) — motor determinista
+   Cada hallazgo: {sev:'alta'|'media'|'baja', cat, msg, where, fix}
+   ============================================================ */
+const Review={
+  _sevRank:{alta:0,media:1,baja:2},
+  clsIdx(M,cls){ return (M.classes||[]).findIndex(c=>c.id===cls); },
+  isSig(M,a){ return a&&a.complete && ((M.severeIds||[]).includes(a.cls)||a.cls==='MODERADO'||a.cls==='MODERADA'); },
+  run(){
+    const M=getMethod(); const H=[];
+    const add=(sev,cat,msg,where,fix)=>H.push({sev,cat,msg,where:where||'',fix:fix||''});
+    const impacts=DB.impacts||[], measures=DB.measures||[];
+    const negEval=impacts.filter(i=>{const a=Data.initialAssess(i.id);return a&&a.complete&&Reco.natureOf(i)==='NEG';});
+    const withMeasure=id=>measures.some(m=>(m.impact_ids||[]).includes(id));
+
+    // ---- A. COBERTURA / COMPLETITUD ----
+    // impactos sin valorar
+    impacts.forEach(i=>{ const a=Data.initialAssess(i.id); if(!a||!a.complete) add('media','Cobertura',`Impacto sin valoración completa.`,i.name,'Ábrelo en Valoración y completa los criterios del método.'); });
+    // significativos sin medida
+    negEval.forEach(i=>{ const a=Data.initialAssess(i.id); if(Review.isSig(M,a)&&!withMeasure(i.id)) add('alta','Cobertura',`Impacto ${M.clsInfo(a.cls).label.toLowerCase()} sin medida asignada.`,i.name,'Asigna al menos una medida en el Plan de Manejo (paso 11).'); });
+    // criterios sin justificación
+    let sinJust=0;
+    DB.assessments.filter(a=>a.type==='INITIAL'&&a.method===M.id).forEach(a=>{
+      const cr=a.criteria||{}; const faltan=Object.keys(cr).filter(k=>cr[k]&&(cr[k].justification==null||cr[k].justification==='')).length;
+      if(faltan>0) sinJust++;
+    });
+    if(sinJust>0) add('baja','Trazabilidad',`${sinJust} impacto(s) con criterios sin justificación documentada.`,'', 'Agrega la justificación en cada criterio para sustentar la valoración.');
+
+    // ---- B. CONSISTENCIA DE LA VALORACIÓN (reglas del motor) ----
+    DB.assessments.filter(a=>a.type==='INITIAL'&&a.method===M.id&&a.complete).forEach(a=>{
+      const imp=Data.impact(a.impact_id); if(!imp)return;
+      let flags=[]; try{ flags=M.consistency(a.criteria,imp)||[]; }catch(e){}
+      flags.filter(fl=>fl.lvl==='warn').forEach(fl=>{ add('media','Consistencia',fl.t,imp.name,'Revisa la combinación de criterios y su justificación.'); });
+    });
+    // recomputar score: verificar que el guardado coincide con el recálculo
+    let desfases=0;
+    DB.assessments.filter(a=>a.method===M.id&&a.complete).forEach(a=>{
+      try{ const r=M.calculate(a.criteria,a.nature); if(r&&a.score!=null&&r.score!==a.score) desfases++; }catch(e){}
+    });
+    if(desfases>0) add('media','Consistencia',`${desfases} valoración(es) con score distinto al recálculo del motor.`,'','Reabre y guarda de nuevo esas valoraciones para recalcularlas.');
+
+    // ---- C. PLAN DE MANEJO ----
+    measures.forEach(m=>{
+      const nm=(typeof PMA!=='undefined'?PMA.outNum(m)+' · ':'')+(m.name||'(sin nombre)');
+      if(!m.name) add('media','Ficha','Medida sin nombre.',nm,'Nómbrala en su ficha.');
+      if(!m.responsible) add('media','Ficha','Medida sin responsable.',nm,'Asigna un responsable de ejecución/verificación.');
+      if(!m.ic&&!m.ie) add('alta','Ficha','Medida sin indicadores de cumplimiento ni eficacia.',nm,'Define al menos un indicador con su meta.');
+      else{
+        if(m.ic&&!m.icm) add('baja','Ficha','Indicador de cumplimiento sin meta.',nm,'Agrega la meta cuantificable de cumplimiento.');
+        if(m.ie&&!m.iem) add('baja','Ficha','Indicador de eficacia sin meta.',nm,'Agrega la meta cuantificable de eficacia.');
+      }
+      if(!m.term&&!m.periodicity&&!m.frequency) add('baja','Ficha','Medida sin periodicidad/plazo.',nm,'Indica cuándo y por cuánto tiempo se aplica.');
+      if(!(m.impact_ids||[]).length) add('media','Enlace','Medida sin impacto enlazado.',nm,'Vincúlala al impacto que atiende.');
+      // enlaces rotos
+      (m.impact_ids||[]).forEach(id=>{ if(!Data.impact(id)) add('media','Enlace','Medida enlazada a un impacto inexistente.',nm,'Corrige el vínculo de la medida.'); });
+    });
+
+    // ---- D. JERARQUÍA DE MANEJO ----
+    // impacto crítico atendido SOLO con compensación
+    negEval.forEach(i=>{ const a=Data.initialAssess(i.id); if(!a)return;
+      if((M.severeIds||[]).includes(a.cls)){
+        const ms=measures.filter(m=>(m.impact_ids||[]).includes(i.id));
+        if(ms.length && ms.every(m=>m.out==='C')) add('media','Jerarquía',`Impacto ${M.clsInfo(a.cls).label.toLowerCase()} atendido solo con compensación.`,i.name,'Prioriza evitar/prevenir/mitigar antes de compensar (jerarquía de manejo).');
+      }
+    });
+    // categoría interna vs código de salida
+    measures.forEach(m=>{ if(m.cat){ const exp=CatalogMed.outCode(m.cat); if(m.out&&exp&&m.out!==exp) add('baja','Jerarquía',`El código de salida (${m.out}) no corresponde a la categoría "${m.cat}".`,(PMA.outNum(m))+' · '+(m.name||''),'Verifica la categoría o el perfil de salida.'); } });
+
+    // ---- E. RECEPTORES SENSIBLES (ANP / Ramsar / manglar) ----
+    const sensImp=impacts.filter(i=>i.receptor_code==='REC-AIA'||/ramsar|manglar|humedal|ANP/i.test((i.receptor||'')+' '+(i.name||'')));
+    sensImp.forEach(i=>{
+      if(!withMeasure(i.id)) add('alta','Receptor sensible','Impacto sobre receptor sensible (ANP/Ramsar/manglar) sin medida.',i.name,'Asigna medida de protección específica y seguimiento dirigido.');
+      else{
+        const ms=measures.filter(m=>(m.impact_ids||[]).includes(i.id));
+        const tieneSeguimiento=ms.some(m=>m.cat==='Seguimiento'||m.out==='V'||/seguimiento|monitoreo/i.test(m.name||''));
+        if(!tieneSeguimiento) add('media','Receptor sensible','Receptor sensible sin medida de seguimiento/monitoreo dirigido.',i.name,'Añade una medida de vigilancia específica para el receptor.');
+      }
+    });
+
+    // ---- F. RESIDUAL ----
+    negEval.forEach(i=>{ const init=Data.initialAssess(i.id), res=Data.residualAssess(i.id); if(!init)return;
+      if((M.severeIds||[]).includes(init.cls)&&!(res&&res.complete)) add('media','Residual',`Impacto ${M.clsInfo(init.cls).label.toLowerCase()} sin evaluación residual.`,i.name,'Re-caracteriza el residual tras las medidas (paso 11 › Residual).');
+      if(res&&res.complete){
+        // baja de clase sin medida
+        if(Review.clsIdx(M,res.cls)<Review.clsIdx(M,init.cls) && !withMeasure(i.id)) add('media','Residual','El residual baja de severidad sin medida que lo justifique.',i.name,'Asocia la(s) medida(s) que producen la reducción, o revisa el residual.');
+        // reducción implausible: todos los criterios al mínimo
+        const cr=res.criteria||{}; const keys=Object.keys(cr); const min=keys.length&&keys.every(k=>{const vals=(M.criteria.find(c=>c.code===k)||{}).scale||[];const mn=Math.min(...vals.map(s=>s.v));return cr[k]&&cr[k].value===mn;});
+        if(min) add('media','Residual','Residual con todos los criterios en el mínimo (reducción posiblemente implausible).',i.name,'La importancia/relevancia del receptor no suele anularse; revisa la re-caracterización.');
+      }
+    });
+
+    // ---- G. PVA / ACCIONES CORRECTIVAS ----
+    const today=nowISO().slice(0,10);
+    (DB.corrective||[]).forEach(ca=>{ if(!ca.closed){ const m=(typeof PMA!=='undefined')?PMA.measure(ca.measure_id):null;
+      if(ca.due&&ca.due<today) add('alta','PVA',`Acción correctiva vencida sin cerrar (venció ${ca.due}).`,m?m.name:'',' Ejecútala y ciérrala con evidencia, o reprograma.');
+      if(!ca.responsible) add('baja','PVA','Acción correctiva sin responsable asignado.',m?m.name:'','Asigna responsable y fecha de verificación.');
+    }});
+    // Nota: la cobertura de seguimiento del PVA se evalúa en el propio módulo de Vigilancia,
+    // no se penaliza aquí porque depende de la etapa (el PVA corre en operación).
+
+    // ---- Resumen / puntaje ----
+    const counts={alta:0,media:0,baja:0}; H.forEach(h=>counts[h.sev]++);
+    H.sort((a,b)=>Review._sevRank[a.sev]-Review._sevRank[b.sev]);
+    // puntaje 0-100: penalización absoluta y gradual (los hallazgos bajos casi no restan)
+    const penal=counts.alta*7 + counts.media*2 + counts.baja*0.5;
+    const score=Math.max(0,Math.round(100-penal));
+    const grade= score>=85?'Sólido': score>=65?'Aceptable con observaciones': score>=40?'Requiere trabajo':'Incompleto';
+    return {H,counts,score,grade,stats:{impacts:impacts.length,measures:measures.length,negEval:negEval.length,method:M.name}};
+  },
+  // ---- Paquete de revisión para IA externa (texto pegable) ----
+  packageText(){
+    const M=getMethod(); const r=Review.run(); const p=DB.project||{}; const L=[];
+    L.push('# PAQUETE DE REVISIÓN — VALIA');
+    L.push('Eres un revisor técnico de Manifestaciones de Impacto Ambiental (MIA, México). Revisa el siguiente proyecto como APOYO de consistencia y buenas prácticas (no sustituyes al responsable técnico). Devuelve observaciones priorizadas y accionables sobre la valoración y el plan de manejo, señalando qué ajustar y por qué.');
+    L.push('');
+    L.push('## Proyecto');
+    L.push(`- Nombre: ${p.name||'—'}`);
+    L.push(`- Ubicación: ${(p.municipality||'')} ${(p.entity||'')}`.trim());
+    L.push(`- Método de valoración: ${M.name} (${M.equation||''})`);
+    L.push(`- Descripción: ${(p.description||'—')}`);
+    L.push('');
+    L.push('## Resumen cuantitativo');
+    const dist={}; DB.impacts.forEach(i=>{const a=Data.initialAssess(i.id);if(a&&a.complete){const l=M.clsInfo(a.cls).label;dist[l]=(dist[l]||0)+1;}});
+    L.push(`- Impactos: ${DB.impacts.length} · Medidas: ${DB.measures.length} · Programas: ${new Set(DB.measures.map(m=>m.program_id).filter(Boolean)).size}`);
+    L.push(`- Distribución de significancia: ${Object.entries(dist).map(([k,v])=>k+': '+v).join(' · ')||'—'}`);
+    L.push(`- Salud del expediente (revisor determinista): ${r.score}/100 (${r.grade}) — hallazgos: ${r.counts.alta} altos, ${r.counts.media} medios, ${r.counts.baja} bajos`);
+    L.push('');
+    L.push('## Impactos y su manejo');
+    DB.impacts.forEach(i=>{
+      const a=Data.initialAssess(i.id), res=Data.residualAssess(i.id);
+      const ci=a&&a.complete?M.clsInfo(a.cls).label:'sin valorar';
+      const ms=DB.measures.filter(m=>(m.impact_ids||[]).includes(i.id)).map(m=>PMA.outNum(m)+' '+(m.name||'')).join('; ');
+      const loc=(()=>{const act=Data.activity(i.activity_id);const st=act?Data.stageOf(act):null;const f=Data.factor(i.factor_id);return `${st?st.name:''}/${act?act.name:''}/${f?f.name:''}`;})();
+      L.push(`- [${i.impact_code||'—'}] ${i.name} | ${i.nature==='POS'?'POSITIVO':'negativo'} | ${loc} | receptor: ${i.receptor||'—'} | inicial: ${a&&a.complete?fmtScore(M,a.score)+' ('+ci+')':'—'}${res&&res.complete?' | residual: '+fmtScore(M,res.score)+' ('+M.clsInfo(res.cls).label+')':''} | medidas: ${ms||'ninguna'}`);
+    });
+    L.push('');
+    L.push('## Hallazgos del revisor determinista');
+    if(!r.H.length) L.push('- (sin hallazgos automáticos)');
+    r.H.forEach(h=>L.push(`- [${h.sev.toUpperCase()}] (${h.cat}) ${h.msg}${h.where?' → '+h.where:''} | sugerencia: ${h.fix}`));
+    L.push('');
+    L.push('## Lo que se te pide');
+    L.push('1. Valida la coherencia de la valoración (criterios entre sí y significancias resultantes).');
+    L.push('2. Revisa el plan de manejo: cobertura, jerarquía de manejo (evitar/prevenir/mitigar/restaurar/compensar), fichas e indicadores.');
+    L.push('3. Presta atención especial a receptores sensibles (ANP/Ramsar/manglar/humedal) y a impactos indirectos/acumulativos.');
+    L.push('4. Señala vacíos, incongruencias y mejoras concretas, priorizadas. No inventes datos que no estén aquí.');
+    return L.join('\n');
+  }
+};
 PMA._showAlt=function(impId){
   const im=Data.impact(impId); if(!im)return; const sugg=Reco.suggest(im);
   const applied=PMA.measuresOfImpact(impId);
@@ -3248,6 +3398,61 @@ PMA._showAlt=function(impId){
       return `<button class="btn ghost" style="justify-content:flex-start;text-align:left" onclick="Modal.close();PMA.apply('${impId}','${x.measure.c}')"><span class="chip ${PMA.outClass(out)}" style="margin-right:6px">${out}</span>${esc(x.measure.c)} · ${esc(x.measure.n)}</button>`;
     }).join('')||'<span class="muted small">Sin más alternativas.</span>'}</div>`;
   Modal.open('Medidas alternativas', body);
+};
+
+Screens.review=function(){
+  const M=getMethod();
+  if(!DB.impacts.length) return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 12 · Revisión</div><h2>Revisión (apoyo IA)</h2></div></div>
+    <div class="card"><div class="bd"><div class="empty"><div class="ic">✔</div><h4>Nada que revisar aún</h4><p>Captura y valora impactos para que el revisor pueda auditar el expediente.</p></div></div></div>`;
+  const r=Review.run();
+  const gradeCls=r.score>=85?'compat':r.score>=65?'moder':r.score>=40?'sever':'critic';
+  const sevCls={alta:'critic',media:'sever',baja:'moder'};
+  const sevLbl={alta:'Alta',media:'Media',baja:'Baja'};
+  const byCat={}; r.H.forEach(h=>{(byCat[h.cat]=byCat[h.cat]||[]).push(h);});
+  const rows=r.H.map(h=>`<tr>
+      <td style="text-align:center"><span class="chip ${sevCls[h.sev]}">${sevLbl[h.sev]}</span></td>
+      <td><span class="chip gray">${esc(h.cat)}</span></td>
+      <td><b>${esc(h.msg)}</b>${h.where?`<div class="small muted">${esc(h.where)}</div>`:''}</td>
+      <td class="small">${esc(h.fix)}</td>
+    </tr>`).join('');
+  return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 12 · Revisión</div><h2>Revisión — apoyo de consistencia y buenas prácticas</h2>
+    <div class="sub">Auditoría automática del expediente (valoración + plan de manejo). Es un apoyo técnico; no sustituye el criterio del responsable que firma la MIA.</div></div>
+    <div class="rowbtns"><button class="btn" onclick="Review.copyPackage()">⧉ Copiar paquete para IA externa</button><button class="btn ghost sm" onclick="Review.downloadPackage()">↧ Descargar .txt</button></div></div>
+
+  <div class="stats">
+    <div class="stat ${gradeCls}"><span class="bar"></span><div class="v">${r.score}</div><div class="l">Salud del expediente</div></div>
+    <div class="stat critic"><span class="bar"></span><div class="v">${r.counts.alta}</div><div class="l">Hallazgos altos</div></div>
+    <div class="stat sever"><span class="bar"></span><div class="v">${r.counts.media}</div><div class="l">Medios</div></div>
+    <div class="stat moder"><span class="bar"></span><div class="v">${r.counts.baja}</div><div class="l">Bajos</div></div>
+  </div>
+  <div class="card"><div class="bd" style="padding:12px 16px"><b>Diagnóstico:</b> <span class="chip ${gradeCls}">${esc(r.grade)}</span>
+    <span class="muted small">· ${r.stats.impacts} impactos · ${r.stats.measures} medidas · método ${esc(r.stats.method)}</span></div></div>
+
+  ${r.H.length?`<div class="card"><div class="hd"><h3>Hallazgos (${r.H.length})</h3><span class="desc">Ordenados por severidad</span></div><div class="bd" style="padding:0">
+    <table class="tbl"><thead><tr><th style="width:80px;text-align:center">Severidad</th><th style="width:130px">Categoría</th><th>Hallazgo</th><th style="width:34%">Sugerencia</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`
+  :`<div class="card"><div class="bd"><div class="empty"><div class="ic">✓</div><h4>Sin hallazgos automáticos</h4><p>El expediente pasa las reglas deterministas. Puedes enriquecer la revisión con el paquete para IA externa.</p></div></div></div>`}
+
+  <div class="card"><div class="hd"><h3>Revisión con IA externa</h3></div><div class="bd">
+    <p class="small muted" style="margin-top:0">Para no depender de conexión ni exponer datos automáticamente, VALIA arma un <b>paquete de revisión</b> (resumen estructurado del proyecto + estos hallazgos) que puedes pegar en un asistente como Claude para obtener una revisión redactada y con matiz. Tú decides qué compartir.</p>
+    <div class="rowbtns"><button class="btn" onclick="Review.copyPackage()">⧉ Copiar paquete</button><button class="btn ghost" onclick="Review.downloadPackage()">↧ Descargar .txt</button></div>
+  </div></div>
+  <div class="small muted">Las reglas cubren: cobertura de impactos, consistencia de la valoración (incluye recálculo del score), fichas e indicadores, jerarquía de manejo, receptores sensibles (ANP/Ramsar/manglar), residual y PVA/acciones correctivas.</div>`;
+};
+Review.copyPackage=function(){
+  const t=Review.packageText();
+  const done=()=>Toast.show('Paquete de revisión copiado — pégalo en tu asistente IA');
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,()=>Review._fallbackCopy(t)); } else Review._fallbackCopy(t); }
+  catch(e){ Review._fallbackCopy(t); }
+};
+Review._fallbackCopy=function(t){
+  Modal.open('Paquete de revisión para IA externa',
+    `<p class="small muted" style="margin-top:0">Copia todo este texto y pégalo en tu asistente IA (por ejemplo, Claude).</p>
+     <textarea id="pkgTxt" style="width:100%;height:340px;font-family:var(--mono);font-size:11px" readonly>${esc(t)}</textarea>`,
+    `<button class="btn" onclick="(function(){var e=document.getElementById('pkgTxt');e.select();try{document.execCommand('copy');Toast.show('Copiado');}catch(x){}})()">Copiar</button>`, true);
+};
+Review.downloadPackage=function(){
+  Export._dl(Export._base()+'_paquete_revision.txt', Review.packageText(), 'text/plain');
 };
 
 Screens.results=function(){
