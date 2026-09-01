@@ -7,7 +7,7 @@
 <style>
 /* ============================================================
    VALIA — Sistema de Valoración de Impacto Ambiental
-   Arquitectura multi-motor. Módulo activo: Conesa (CONESA-STD-01)
+   Arquitectura multi-motor. Motores: Conesa · RIAM · Bojórquez · Leopold · VALIA-Core
    Diseño: instrumento técnico. Serif normativa + mono para datos.
    ============================================================ */
 :root{
@@ -176,12 +176,16 @@ textarea{resize:vertical;min-height:64px;line-height:1.45}
 .matrix thead tr.grp th{top:0;height:24px;padding:2px 4px;font-size:9.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--ink-2);text-align:center;z-index:3}
 .matrix thead tr.grp2 th{top:24px}
 .matrix thead tr.grp .grp-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto}
-.matrix thead th.corner{left:0;z-index:5;min-width:230px;max-width:230px;width:230px;text-align:left;padding:6px 10px;vertical-align:bottom}
+.matrix thead th.corner{left:34px;z-index:5;min-width:230px;max-width:230px;width:230px;text-align:left;padding:6px 10px;vertical-align:bottom}
 .matrix thead tr.grp1 th.corner{top:0}
 .matrix thead tr.grp2 th.corner{top:24px}
 .matrix thead tr.acts th.corner{top:48px}
 .matrix thead tr.grp th.corner{font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--ink-3);vertical-align:middle}
-.matrix tbody th{background:var(--surface-2);text-align:left;padding:6px 10px;position:sticky;left:0;z-index:1;font-weight:600;min-width:230px;max-width:230px;width:230px;font-size:11.5px;line-height:1.22;white-space:normal;word-break:break-word}
+.matrix tbody th{background:var(--surface-2);text-align:left;padding:6px 10px;position:sticky;left:34px;z-index:1;font-weight:600;min-width:230px;max-width:230px;width:230px;font-size:11.5px;line-height:1.22;white-space:normal;word-break:break-word}
+.matrix thead th.corner.mc{left:0;min-width:34px;max-width:34px;width:34px;z-index:6;text-align:center;padding:4px 2px;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--ink-3)}
+.matrix tbody th.medio-col{position:sticky;left:0;min-width:34px;max-width:34px;width:34px;padding:2px;z-index:2;text-align:center;background:var(--surface-2);border-right:2px solid var(--line)}
+.matrix tbody tr:hover th.medio-col{background:var(--surface-2)}
+.matrix .medio-rot{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;font-size:10px;font-weight:700;letter-spacing:.3px;color:var(--ink-2);max-height:230px;overflow:hidden;text-overflow:ellipsis}
 .matrix tbody tr:hover th{background:#EDE9E0}
 .matrix .cell{width:100%;height:30px;min-height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .1s;font-weight:700}
 .matrix .cell:hover{background:var(--brand-l)}
@@ -329,6 +333,7 @@ kbd{font-family:var(--mono);background:var(--line-2);border-radius:4px;padding:1
    ============================================================ */
 const UID = (p)=> p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const nowISO = ()=> new Date().toISOString();
+const VALIA_LOGO='data:image/jpeg;base64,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';
 const todayStr = ()=> new Date().toISOString().slice(0,10);
 
 let DB = null;                 // proyecto activo
@@ -340,7 +345,7 @@ function blankProject(){
     schema:'valia.v1',
     project:{
       id:UID('PRJ'), code:'', name:'', type:'', sector:'', subsector:'',
-      promoter:'', responsible:'', modality:'', state:'', municipality:'', locality:'',
+      promoter:'', responsible:'', cedula:'', modality:'', state:'', municipality:'', locality:'',
       latitude:'', longitude:'', crs:'EPSG:4326',
       project_area:'', influence_area:'', region_area:'', environmental_system:'',
       description:'', useful_life:'', status:'DRAFT',
@@ -359,6 +364,7 @@ function blankProject(){
     corrective:[],       // AccionCorrectiva {id,monitoring_id,measure_id,action,responsible,due,closed,note}       (Fase 6)
     causalNodes:[],      // {id,type:'ACTIVITY'|'FACTOR'|'IMPACT'|'PRESSURE'|'CHANGE'|'RECEPTOR',ref_id,label}
     causalEdges:[],      // {id,source,target,relation:'CAUSA'|'AMPLIFICA'|'ACUMULA'|'SINERGIZA'|'RETRO'|'MITIGA',auto}
+    vcore:{actividades:[],salvaguardas:[],ausentes:[]},   // Generador VALIA-Core A/B (firma → matriz)
     audit:[]
   };
 }
@@ -851,6 +857,123 @@ registerMethod({
   }
 });
 
+/* ---------- MOTOR VALIA-CORE (perfil VALIA-CORE-01) ---------- */
+/* Significancia por tabla de decisión ordinal A*×R*, ajuste por contexto C*,
+   piso no compensable por salvaguarda, y confianza Q separada de la significancia V.
+   No es suma ponderada. El residual (re-valoración con medidas) usa este mismo motor. */
+(function(){
+  const LV=['VL','L','M','H','VH'];
+  const LAB={VL:'Muy bajo',L:'Bajo',M:'Moderado',H:'Alto',VH:'Muy alto'};
+  // Tabla de decisión ordinal (filas R*, columnas A*). Punto de partida calibrable.
+  const TABLE={VH:{VL:'L',L:'M',M:'H',H:'VH',VH:'VH'},H:{VL:'L',L:'M',M:'M',H:'H',VH:'VH'},M:{VL:'VL',L:'L',M:'M',H:'H',VH:'H'},L:{VL:'VL',L:'L',M:'M',H:'M',VH:'H'},VL:{VL:'VL',L:'VL',M:'L',H:'M',VH:'M'}};
+  const clamp=i=>Math.max(0,Math.min(4,i));
+  const ABS={VL:10,L:30,M:50,H:70,VH:90};
+registerMethod({
+  id:'VALIA-CORE-01',
+  name:'VALIA-Core (significancia inteligente)',
+  version:'1.0',
+  family:'valia',
+  usesNature:true,
+  scoreLabel:'V',
+  range:[10,90],
+  rangeLabel:'V',
+  equation:'V = tabla(A*, R*) ajustada por C*, con piso de salvaguarda',
+  equationTex:'V = \\text{tabla}(A^*,R^*) \\;\\pm\\; C^* \\;\\uparrow\\; \\text{piso}',
+  reportIntro:'La valoración se realizó mediante el método <b>VALIA-Core</b>, que determina la significancia combinando tres dimensiones ordinales —severidad del cambio (A*), importancia del receptor (R*) y contexto ambiental (C*)— mediante una <b>tabla de decisión</b> (no una suma ponderada), aplicando <b>pisos no compensables</b> por salvaguarda y manteniendo la <b>confianza (Q) separada</b> de la significancia. La significancia se obtiene como:',
+  reportWeighting:'donde A* y R* se combinan por tabla ordinal, C* ajusta ±1 clase, y las salvaguardas imponen un piso mínimo. La confianza Q no modifica la significancia: señala necesidad de datos o revisión. La clase resultante es:',
+  source:'VALIA-Core · método propio (síntesis de los bloques de diseño B1–B5). Tabla y cortes calibrables con casos reales.',
+  classes:[
+    {id:'MUY_BAJO',label:'Muy bajo',cls:'compat',min:0,max:20},
+    {id:'BAJO',label:'Bajo',cls:'compat',min:20,max:40},
+    {id:'MODERADO',label:'Moderado',cls:'moder',min:40,max:60},
+    {id:'ALTO',label:'Alto',cls:'sever',min:60,max:80},
+    {id:'MUY_ALTO',label:'Muy alto',cls:'critic',min:80,max:Infinity}
+  ],
+  severeIds:['ALTO','MUY_ALTO'],
+  criteria:[
+    {code:'A',name:'Severidad del cambio (A*)',
+     help:{ev:'Qué tan fuerte es la alteración: magnitud, extensión, duración, persistencia y reversibilidad del cambio atribuible al proyecto.',no:'No es la importancia del receptor (eso es R*).'},
+     scale:[{v:1,l:'Muy bajo'},{v:2,l:'Bajo'},{v:3,l:'Moderado'},{v:4,l:'Alto'},{v:5,l:'Muy alto'}]},
+    {code:'R',name:'Importancia del receptor (R*)',
+     help:{ev:'Qué tan valioso o sensible es lo afectado: sensibilidad, irreemplazabilidad, función ecológica, protección legal.',no:'No es la severidad del cambio (eso es A*).'},
+     scale:[{v:1,l:'Muy baja'},{v:2,l:'Baja'},{v:3,l:'Moderada'},{v:4,l:'Alta'},{v:5,l:'Muy alta'}]},
+    {code:'C',name:'Contexto ambiental (C*)',
+     help:{ev:'Estado previo del receptor: tendencia (deteriorándose/mejorando), proximidad a un umbral crítico, efectos acumulativos. Ajusta ±1 clase.',no:'No es el cambio del proyecto.'},
+     scale:[{v:1,l:'Mejorante (−1)'},{v:2,l:'Normal (0)'},{v:3,l:'Deteriorante (+1)'}]},
+    {code:'SV',name:'Salvaguarda',
+     help:{ev:'¿El receptor tiene una condición no compensable? (manglar/NOM-022, Ramsar/ANP, especie NOM-059, único acuífero de abasto). Impone un piso mínimo de significancia (≥ Alto).',no:'—'},
+     scale:[{v:1,l:'No'},{v:2,l:'Sí (piso Alto, no compensable)'}]},
+    {code:'Q',name:'Confianza (Q)',
+     help:{ev:'Calidad y suficiencia de la evidencia. Es independiente de la significancia: baja confianza pide más datos o revisión, no baja el impacto.',no:'No modifica la significancia V (V ≠ Q, nunca V×Q).'},
+     scale:[{v:1,l:'Muy baja'},{v:2,l:'Baja'},{v:3,l:'Media'},{v:4,l:'Alta'},{v:5,l:'Muy alta'}]}
+  ],
+  validValues(code){const c=this.criteria.find(x=>x.code===code);return c?c.scale.map(s=>s.v):[];},
+  validate(cr){const errs=[];this.criteria.forEach(c=>{const e=cr[c.code];if(!e||e.value==null){errs.push(c.code+': sin valorar');return;}if(!c.scale.map(s=>s.v).includes(e.value))errs.push(c.code+': valor '+e.value+' fuera de escala');});return errs;},
+  calculate(cr,nature){
+    const gv=c=>{const e=cr[c]||{};return e.value;};
+    const Ai=gv('A')||1,Ri=gv('R')||1,Ci=gv('C')||2,SVi=gv('SV')||1,Qi=gv('Q')||3;
+    const A=LV[clamp(Ai-1)],R=LV[clamp(Ri-1)];
+    const base=TABLE[R][A];
+    const cshift=Ci-2;                       // 1→−1, 2→0, 3→+1
+    let vi=clamp(LV.indexOf(base)+cshift), v=LV[vi];
+    let floor=false;
+    if(SVi===2 && LV.indexOf(v)<LV.indexOf('H')){v='H';vi=3;floor=true;}   // piso por salvaguarda
+    const abs=ABS[v];
+    const N=nature==='POS'?1:-1;
+    const cls=this.classify(abs);
+    const lowConf=(Qi===1 && LV.indexOf(v)>=LV.indexOf('M'));
+    const contrib={'A*':LV.indexOf(A)+1,'R*':LV.indexOf(R)+1,'C*':cshift};
+    const Qlab=['','Muy baja','Baja','Media','Alta','Muy alta'][Qi];
+    return {
+      score:N*abs, abs, N, cls, contrib, floor, lowConf, vlevel:v,
+      parts:{A,R,C:cshift,Q:Qi,base,v,floor,lowConf},
+      memory:{ top:this.equation,
+        lines:[
+          `base = tabla(R* ${R}, A* ${A}) = ${LAB[base]}`,
+          cshift?`contexto ${cshift>0?'+1':'−1'} → ${LAB[LV[clamp(LV.indexOf(base)+cshift)]]}`:`contexto 0 → ${LAB[base]}`,
+          floor?`⚑ piso por salvaguarda → Alto`:`sin piso de salvaguarda`,
+          `Q (confianza) = ${Qlab} · independiente de V`+(lowConf?' · ⚠ equivale a NO RESUELTO':'')
+        ],
+        result:`V = ${(N>0?'+ ':'− ')}${LAB[v]}` }
+    };
+  },
+  fmtScore(v){const abs=Math.abs(v);const lv=Object.keys(ABS).find(k=>ABS[k]===abs)||'M';return (v>0?'+ ':'− ')+LAB[lv];},
+  classify(abs){const c=this.classes.find(k=>abs>=k.min&&abs<k.max)||this.classes[this.classes.length-1];return c.id;},
+  clsInfo(id){return this.classes.find(c=>c.id===id)||this.classes[0];},
+  panelExtra(cr,res){
+    const p=res.parts;
+    const cell=`<div class="muted small" style="text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Motor de decisión</div>
+      <div class="calc-memory">
+        <div>A* (severidad) = <b>${p.A}</b> · R* (importancia) = <b>${p.R}</b></div>
+        <div>tabla(R*,A*) = <b>${LAB[p.base]}</b>${p.C?` · contexto ${p.C>0?'+1':'−1'}`:''}</div>
+        ${p.floor?'<div style="color:var(--critic)">⚑ piso por salvaguarda: no puede bajar de Alto (no compensable)</div>':''}
+        <div>confianza Q = <b>${['','Muy baja','Baja','Media','Alta','Muy alta'][p.Q]}</b> <span class="muted">(separada de V)</span></div>
+      </div>`;
+    return cell;
+  },
+  statTiles(s){const b=s.byCls;return [
+    {cls:'compat',v:(b.MUY_BAJO||0)+(b.BAJO||0),l:'Bajo / Muy bajo'},
+    {cls:'moder',v:b.MODERADO||0,l:'Moderado'},
+    {cls:'sever',v:b.ALTO||0,l:'Alto'},
+    {cls:'critic',v:b.MUY_ALTO||0,l:'Muy alto'}
+  ];},
+  explain(cr,nature,res){
+    const p=res.parts;const nat=nature==='POS'?'positivo':'negativo';
+    return `El impacto resulta ${nat} y de significancia ${LAB[p.v].toLowerCase()}, obtenida por la tabla de decisión (R*=${p.R}, A*=${p.A})${p.C?` con ajuste de contexto`:''}${p.floor?' y piso por salvaguarda':''}. La confianza es ${['','muy baja','baja','media','alta','muy alta'][p.Q]}${res.lowConf?' — considérese NO RESUELTO':''}.`;
+  },
+  consistency(cr,impact){
+    const out=[];const v=c=>cr[c]?cr[c].value:null;
+    if(v('Q')===1) out.push({lvl:'warn',t:'Confianza muy baja: sobre un impacto significativo esto equivale a NO RESUELTO. Aporte datos o eleve a revisión — la confianza no reduce la significancia (V ≠ Q).'});
+    if(v('SV')===2) out.push({lvl:'info',t:'Receptor con salvaguarda: se aplica piso de significancia (≥ Alto) y el impacto es NO COMPENSABLE — la compensación no reduce su valor; solo la evitación real lo libera.'});
+    if(v('A')>=4 && v('R')!=null && v('R')<=2) out.push({lvl:'info',t:'Cambio severo sobre receptor de baja importancia: la significancia no escala al máximo — la tabla de decisión lo modera (no es una multiplicación).'});
+    if(v('C')===3) out.push({lvl:'info',t:'Contexto deteriorante (+1): documente la tendencia previa o la proximidad al umbral que justifica el ajuste.'});
+    return out;
+  }
+});
+})();
+
+
+
 
 /* ============================================================
    3. UTILIDADES DE INTERFAZ
@@ -1177,6 +1300,8 @@ function migrate(d){ // asegura arrays presentes + compatibilidad con esquema de
   // Compatibilidad: medios del esquema anterior (4) → códigos de la Base Maestra (M01..M04)
   const MM={ABIOTIC:'M01',BIOTIC:'M02',PERCEPTUAL:'M03',SOCIOECONOMIC:'M04'};
   d.factors.forEach(f=>{ if(MM[f.medium]) f.medium=MM[f.medium]; });
+  if(!d.vcore||typeof d.vcore!=='object')d.vcore={actividades:[],salvaguardas:[],ausentes:[]};
+  ['actividades','salvaguardas','ausentes'].forEach(k=>{if(!Array.isArray(d.vcore[k]))d.vcore[k]=[];});
   return d;
 }
 
@@ -1207,6 +1332,7 @@ const Method={
    ============================================================ */
 const SCREENS=[
   {id:'project',   grp:'Proyecto',    n:'01',icon:'▤',label:'Proyecto'},
+  {id:'vcore',     grp:'Proyecto',    n:'0A',icon:'✦',label:'Generador A/B (firma)'},
   {id:'stages',    grp:'Proyecto',    n:'02',icon:'▦',label:'Etapas y actividades'},
   {id:'factors',   grp:'Ambiente',    n:'03',icon:'❋',label:'Factores ambientales'},
   {id:'matrix',    grp:'Ambiente',    n:'04',icon:'⊞',label:'Matriz de interacción'},
@@ -1510,6 +1636,216 @@ function recalcAll(){
    ============================================================ */
 const Screens={};
 
+/* ============================================================
+   GENERADOR VALIA-CORE (Etapas A/B): firma ambiental → matriz
+   Describe actividades con su firma y salvaguardas del sitio; deriva
+   las interacciones candidatas (reglas A-01..A-06) y SIEMBRA la matriz
+   (etapas, componentes, actividades, factores, interacciones, impactos).
+   ============================================================ */
+const VCORE_LIB={
+  medios:{M01:'Abiótico / Físico',M02:'Biótico',M03:'Perceptual / Paisajístico',M04:'Socioeconómico y cultural',M05:'Transversal / Receptor especial'},
+  salvaguardas:[['HABITAT_CRITICO','Hábitat crítico protegido (manglar NOM-022)'],['RAMSAR_ANP','Sitio Ramsar / ANP'],['ESPECIE_RIESGO','Especie en riesgo (NOM-059)'],['SERVICIO_HUMANO_CRITICO','Servicio humano crítico (acuífero)'],['PATRIMONIO','Patrimonio cultural/arqueológico']],
+  intensidades:['nula','baja','media','alta'],
+  mec:{
+    'MEC-01':{n:'Desmonte / despalme',r:[['M02','Vegetación','Cobertura vegetal'],['M02','Fauna','Hábitat disponible'],['M01','Suelo','Calidad del suelo']],s:['HABITAT_CRITICO','RAMSAR_ANP','ESPECIE_RIESGO']},
+    'MEC-02':{n:'Movimiento de tierras',r:[['M01','Suelo','Estructura y propiedades físicas'],['M01','Geomorfología','Topografía'],['M03','Paisaje','Integridad del paisaje']],s:[]},
+    'MEC-03':{n:'Ocupación y sellado de suelo',r:[['M01','Suelo','Capacidad de infiltración'],['M01','Agua subterránea','Recarga']],s:[]},
+    'MEC-04':{n:'Dragado / excavación en agua',r:[['M01','Agua superficial','Calidad del agua superficial'],['M05','Áreas sensibles','Integridad de humedal']],s:['RAMSAR_ANP','HABITAT_CRITICO']},
+    'MEC-05':{n:'Relleno/desecación de humedal',r:[['M05','Áreas sensibles','Integridad de humedal'],['M02','Fauna','Hábitat disponible']],s:['RAMSAR_ANP','HABITAT_CRITICO','ESPECIE_RIESGO']},
+    'MEC-06':{n:'Emisión de polvo / partículas',r:[['M01','Atmósfera','Calidad del aire'],['M02','Vegetación','Cobertura vegetal'],['M04','Población','Salud y calidad de vida']],s:[]},
+    'MEC-07':{n:'Gases de combustión',r:[['M01','Atmósfera','Calidad del aire'],['M04','Población','Salud y calidad de vida']],s:[]},
+    'MEC-08':{n:'Emisiones de proceso y olores',r:[['M01','Atmósfera','Calidad del aire'],['M04','Población','Salud y calidad de vida']],s:[]},
+    'MEC-09':{n:'Ruido',r:[['M01','Atmósfera','Nivel sonoro'],['M02','Fauna','Desplazamiento'],['M04','Población','Salud y calidad de vida']],s:['ESPECIE_RIESGO']},
+    'MEC-10':{n:'Vibración',r:[['M01','Atmósfera','Vibraciones'],['M04','Infraestructura y servicios','Integridad de estructuras']],s:[]},
+    'MEC-11':{n:'Descarga de aguas residuales',r:[['M01','Agua superficial','Calidad del agua superficial'],['M05','Áreas sensibles','Integridad de humedal']],s:['RAMSAR_ANP','HABITAT_CRITICO']},
+    'MEC-12':{n:'Escorrentía con sedimentos',r:[['M01','Agua superficial','Carga de sedimentos'],['M05','Áreas sensibles','Integridad de humedal']],s:['RAMSAR_ANP']},
+    'MEC-13':{n:'Alteración del drenaje',r:[['M01','Agua superficial','Red de drenaje'],['M05','Áreas sensibles','Integridad de humedal']],s:['RAMSAR_ANP','HABITAT_CRITICO']},
+    'MEC-14':{n:'Extracción de agua',r:[['M01','Agua subterránea','Disponibilidad / nivel freático'],['M01','Agua superficial','Disponibilidad de agua superficial'],['M04','Población','Abasto de agua']],s:['SERVICIO_HUMANO_CRITICO']},
+    'MEC-15':{n:'Riesgo de derrames',r:[['M01','Suelo','Calidad del suelo'],['M01','Agua subterránea','Calidad del agua subterránea'],['M05','Áreas sensibles','Integridad de humedal']],s:['RAMSAR_ANP','SERVICIO_HUMANO_CRITICO']},
+    'MEC-16':{n:'Residuos sólidos',r:[['M01','Suelo','Calidad del suelo'],['M04','Infraestructura y servicios','Servicios de manejo de residuos']],s:[]},
+    'MEC-17':{n:'Residuos peligrosos',r:[['M01','Suelo','Calidad del suelo'],['M01','Agua subterránea','Calidad del agua subterránea']],s:['SERVICIO_HUMANO_CRITICO']},
+    'MEC-18':{n:'Efecto barrera / fragmentación',r:[['M02','Fauna','Distribución / conectividad'],['M03','Paisaje','Integridad del paisaje']],s:['ESPECIE_RIESGO','HABITAT_CRITICO']},
+    'MEC-19':{n:'Iluminación nocturna',r:[['M02','Fauna','Desplazamiento'],['M03','Paisaje','Calidad paisajística nocturna']],s:['ESPECIE_RIESGO','HABITAT_CRITICO']},
+    'MEC-20':{n:'Tránsito de vehículos',r:[['M01','Atmósfera','Calidad del aire / nivel sonoro'],['M04','Movilidad','Movilidad vehicular'],['M02','Fauna','Desplazamiento']],s:[]},
+    'MEC-21':{n:'Perturbación por presencia humana',r:[['M02','Fauna','Desplazamiento']],s:['ESPECIE_RIESGO','HABITAT_CRITICO']},
+    'MEC-22':{n:'Demanda de empleo y servicios',r:[['M04','Economía','Empleo / actividad económica'],['M04','Población','Calidad de vida']],s:[],p:1},
+    'MEC-23':{n:'Afectación de usos del suelo/movilidad',r:[['M04','Territorio','Usos del suelo'],['M04','Movilidad','Movilidad / seguridad vial']],s:[]},
+    'MEC-24':{n:'Afectación a patrimonio',r:[['M04','Patrimonio','Patrimonio cultural / arqueológico']],s:['PATRIMONIO']}
+  },
+  tpl:[
+    {c:'TA-DESMONTE',n:'Desmonte y despalme',f:'Preparación del sitio',firma:[['MEC-01','alta'],['MEC-06','media'],['MEC-09','baja']]},
+    {c:'TA-MOV-TIERRAS',n:'Excavación y movimiento de tierras',f:'Construcción',firma:[['MEC-02','alta'],['MEC-12','media'],['MEC-13','media'],['MEC-07','baja']]},
+    {c:'TA-COLADO',n:'Colado de concreto y cimentación',f:'Construcción',firma:[['MEC-06','baja'],['MEC-09','media'],['MEC-16','baja'],['MEC-14','baja']]},
+    {c:'TA-EDIFICACION',n:'Edificación e infraestructura',f:'Construcción',firma:[['MEC-03','alta'],['MEC-09','media'],['MEC-16','media'],['MEC-18','media']]},
+    {c:'TA-OPER-PATIO',n:'Operación de patio / contenedores',f:'Operación y mantenimiento',firma:[['MEC-20','alta'],['MEC-19','media'],['MEC-15','media'],['MEC-22','alta']]},
+    {c:'TA-TRANSITO',n:'Tránsito de vehículos pesados',f:'Operación y mantenimiento',firma:[['MEC-20','alta'],['MEC-07','media'],['MEC-09','media']]},
+    {c:'TA-MANTENIMIENTO',n:'Mantenimiento de instalaciones',f:'Operación y mantenimiento',firma:[['MEC-16','baja'],['MEC-17','baja'],['MEC-14','baja'],['MEC-22','media']]},
+    {c:'TA-ABANDONO',n:'Desmantelamiento y abandono',f:'Abandono',firma:[['MEC-02','media'],['MEC-06','media'],['MEC-16','media'],['MEC-22','media']]}
+  ],
+  receptores(){const seen=new Set(),out=[];Object.values(this.mec).forEach(m=>m.r.forEach(([md,cp])=>{const k=md+'|'+cp;if(!seen.has(k)){seen.add(k);out.push({medio:md,componente:cp});}}));return out.sort((a,b)=>a.medio.localeCompare(b.medio)||a.componente.localeCompare(b.componente));}
+};
+const VCORE_FASES=['Preparación del sitio','Construcción','Operación y mantenimiento','Abandono'];
+const VCore={
+  // Sugerencia de firma por coincidencia de palabras clave del nombre de la actividad
+  _kw:{
+    'TA-DESMONTE':['desmonte','despalme','desbroce','limpieza','vegetal','vegetacion','tala','deforest'],
+    'TA-MOV-TIERRAS':['excavaci','terraceri','terraceria','movimiento','tierra','relleno','corte','nivelaci','compactaci','despalme','dragado','excavado'],
+    'TA-COLADO':['colado','concreto','cimentaci','cimiento','zapata','losa','firme'],
+    'TA-EDIFICACION':['edificaci','estructura','albañileria','albanileria','naves','edificio','construcci','pavimento','urbanizaci','guarnici','banqueta','instalaci','acabado','muro','herreria'],
+    'TA-OPER-PATIO':['operaci','patio','contenedor','maniobra','almacenamiento','carga','descarga','uso de instalaci','proceso'],
+    'TA-TRANSITO':['transito','tránsito','circulaci','vehicul','transporte','camion','trafico','tráfico','acceso'],
+    'TA-MANTENIMIENTO':['mantenimiento','areas verdes','áreas verdes','jardineria','jardinería','conservaci','poda','riego'],
+    'TA-ABANDONO':['abandono','desmantelamiento','demolici','clausura','restauraci','reforestaci','postclausura','mejoramiento del suelo']
+  },
+  _norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');},
+  suggestFirma(name){const n=this._norm(name);const words=n.split(/[^a-z0-9]+/).filter(Boolean);let best=null,bestScore=0;
+    for(const [code,kws] of Object.entries(this._kw)){let sc=0;kws.forEach(k=>{const kk=this._norm(k);
+      if(kk.includes(' ')){ if(n.includes(kk))sc++; }               // frase: subcadena segura
+      else { if(words.some(w=>w.startsWith(kk)))sc++; }             // palabra/stem: inicio de palabra (evita 'tala' dentro de 'instalación')
+    });if(sc>bestScore){bestScore=sc;best=code;}}
+    if(!best||bestScore===0)return null;
+    const t=VCORE_LIB.tpl.find(x=>x.c===best); return t?{code:best,firma:t.firma.map(f=>[f[0],f[1]])}:null;
+  },
+  route(c){return c.flag?'EXPERTA':(c.intensidad==='alta'?'ASISTIDA':'AUTO');},
+  _salvShort:{HABITAT_CRITICO:'Manglar/Hábitat',RAMSAR_ANP:'Ramsar/ANP',ESPECIE_RIESGO:'Especie NOM-059',SERVICIO_HUMANO_CRITICO:'Acuífero/Servicio',PATRIMONIO:'Patrimonio'},
+  salvShort(t){return this._salvShort[t]||t||'';},
+  // Bandera EN VIVO: receptor del impacto (medio|componente) vs salvaguardas declaradas; campo grabado como respaldo
+  flagFor(imp){if(!imp)return{type:'',route:''};const f=Data.factor(imp.factor_id);let type='';
+    if(f){const key=f.medium+'|'+f.component;const s=(DB.vcore.salvaguardas||[]).find(x=>(x.medio+'|'+x.componente)===key);if(s)type=s.tipo;}
+    if(!type&&imp.vcore_safeguard)type=imp.vcore_safeguard;
+    const route=imp.vcore_route||(type?'EXPERTA':'');
+    return{type,route};},
+  // Deriva SOLO desde actividades reales del proyecto que tengan firma (a.firma)
+  derive(){const ausentes=new Set(DB.vcore.ausentes||[]);const sr={};(DB.vcore.salvaguardas||[]).forEach(s=>{sr[s.medio+'|'+s.componente]=s.tipo;});
+    const out=[];DB.activities.forEach(a=>{ if(!a.firma||!a.firma.length)return; const st=Data.stageOf(a);
+      a.firma.forEach(([mc,inten])=>{if(inten==='nula')return;const m=VCORE_LIB.mec[mc];if(!m)return;
+        m.r.forEach(([medio,comp,fac])=>{const key=medio+'|'+comp;if(ausentes.has(key))return;let flag=null;if(sr[key]&&(m.s||[]).includes(sr[key]))flag=sr[key];
+          out.push({actId:a.id,act:a.name,fase:st?st.name:'',mec:mc,mecNom:m.n,medio,componente:comp,factor:fac,intensidad:inten,naturaleza:m.p?'positivo':'negativo',flag});});});});
+    return out;},
+  stats(){const c=this.derive();const conFirma=DB.activities.filter(a=>a.firma&&a.firma.length).length;
+    return {cand:c.length,flag:c.filter(x=>x.flag).length,exp:c.filter(x=>this.route(x)==='EXPERTA').length,asi:c.filter(x=>this.route(x)==='ASISTIDA').length,auto:c.filter(x=>this.route(x)==='AUTO').length,
+      totalAct:DB.activities.length,conFirma,sinFirma:DB.activities.length-conFirma};},
+  // Siembra: crea SOLO factores, interacciones e impactos (las actividades ya existen)
+  seed(preval){
+    const cands=this.derive();
+    if(!cands.length){Toast.show('Ninguna actividad tiene firma. Asigna firma (o usa "sugerir") a al menos una actividad.','warn');return;}
+    const facMap={};
+    const ensureFactor=(medio,comp,fac)=>{const key=medio+'|'+comp+'|'+fac;if(facMap[key])return facMap[key];
+      let f=DB.factors.find(x=>x.medium===medio&&x.component===comp&&x.name===fac); if(!f){f={id:UID('FAC'),medium:medio,component:comp,component_code:'',name:fac,code:'',indicator:'',unit:'',sensitivity:''};DB.factors.push(f);} facMap[key]=f.id;return f.id;};
+    let nInt=0,nImp=0,nVal=0; const actSet=new Set();
+    cands.forEach(c=>{const aid=c.actId; actSet.add(aid); const fid=ensureFactor(c.medio,c.componente,c.factor);
+      let it=Data.interaction(aid,fid); if(!it){it={id:UID('INT'),activity_id:aid,factor_id:fid,exists:true};DB.interactions.push(it);nInt++;}
+      const dup=DB.impacts.find(im=>im.activity_id===aid&&im.factor_id===fid&&im.vcore_mec===c.mec);
+      if(!dup){const nombre=c.mecNom+' → '+c.componente;
+        const imp={id:UID('IMP'),interaction_id:it.id,activity_id:aid,factor_id:fid,name:nombre,description:'',
+          aspect_code:'',aspect_name:c.mecNom,aspect_family:'',causal_mechanism:c.act+' → '+c.mecNom+' → '+c.factor,
+          nature:c.naturaleza==='positivo'?'POS':'NEG',receptor:c.componente,receptor_code:'',rel_type:'D',impact_code:'',status:'DRAFT',seq:DB.impacts.length+1,
+          vcore_mec:c.mec,vcore_safeguard:c.flag||'',vcore_route:this.route(c)};
+        DB.impacts.push(imp);nImp++;
+        if(preval){const Ai=c.intensidad==='alta'?4:c.intensidad==='media'?3:2,Ri=c.flag?5:3;
+          DB.assessments.push({id:UID('ASM'),impact_id:imp.id,method:'VALIA-CORE-01',type:'INITIAL',parent_id:null,nature:imp.nature,
+            criteria:{A:{value:Ai},R:{value:Ri},C:{value:2},SV:{value:c.flag?2:1},Q:{value:3}},evaluator:DB.project.responsible||'',date:todayStr()});nVal++;}
+      }
+    });
+    if(preval){ACTIVE_METHOD='VALIA-CORE-01';DB.method='VALIA-CORE-01';}
+    audit('vcore','matriz',`sembradas ${nInt} interacciones, ${nImp} impactos`); recalcAll(); touch();
+    Nav.render(); Router.go('matrix');
+    Toast.show(`Matriz sembrada: ${actSet.size} actividades con firma · ${Object.keys(facMap).length} factores · ${nInt} interacciones · ${nImp} impactos`+(preval?` · ${nVal} pre-valorados con VALIA`:''));
+  },
+  // --- edición de firma sobre la ACTIVIDAD real ---
+  ensureFirma(actId){const a=Data.activity(actId);if(a&&!Array.isArray(a.firma))a.firma=[];return a;},
+  suggest(actId){const a=this.ensureFirma(actId);const s=this.suggestFirma(a.name);if(!s){Toast.show('No encontré una firma sugerida para "'+(a.name||'')+'". Añade mecanismos manualmente.','info');return;}a.firma=s.firma;touch();Router.refresh();Toast.show('Firma sugerida aplicada ('+s.code+')');},
+  suggestAll(){let n=0;DB.activities.forEach(a=>{if(a.firma&&a.firma.length)return;const s=this.suggestFirma(a.name);if(s){a.firma=s.firma;n++;}});touch();Router.refresh();Toast.show(n?`Firma sugerida aplicada a ${n} actividad(es) sin firma`:'No hubo coincidencias para las actividades sin firma');},
+  clearFirma(actId){const a=Data.activity(actId);if(a){a.firma=[];touch();Router.refresh();}},
+  setInt(actId,i,val){const a=Data.activity(actId);if(a&&a.firma&&a.firma[i]){a.firma[i][1]=val;touch();Router.refresh();}},
+  rmMec(actId,i){const a=Data.activity(actId);if(a&&a.firma){a.firma.splice(i,1);touch();Router.refresh();}},
+  addMec(actId){const a=this.ensureFirma(actId);const mc=$('#vc-addmec-'+actId).value;if(a&&!a.firma.some(f=>f[0]===mc)){a.firma.push([mc,'media']);touch();Router.refresh();}},
+  addSalv(){const tipo=$('#vc-svtipo').value,rec=$('#vc-svrec').value.split('|');DB.vcore.salvaguardas.push({tipo,medio:rec[0],componente:rec[1]});touch();Router.refresh();},
+  rmSalv(i){DB.vcore.salvaguardas.splice(i,1);touch();Router.refresh();},
+  toggleRec(key){const arr=DB.vcore.ausentes;const i=arr.indexOf(key);if(i>=0)arr.splice(i,1);else arr.push(key);touch();Router.refresh();}
+};
+Screens.vcore=function(){
+  const v=DB.vcore; const st=VCore.stats();
+  const mecLine=(a,f,i)=>{const m=VCORE_LIB.mec[f[0]];return `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px dashed var(--line-2)">
+    <span style="flex:1;font-size:12px">${esc(m?m.n:f[0])}${m&&m.p?' <span class="chip pos" style="padding:0 5px">+</span>':''}</span>
+    <select onchange="VCore.setInt('${a.id}',${i},this.value)" style="width:auto;padding:2px 6px;font-size:12px">${VCORE_LIB.intensidades.map(x=>`<option ${f[1]===x?'selected':''}>${x}</option>`).join('')}</select>
+    <button class="btn ghost sm" style="padding:1px 7px" onclick="VCore.rmMec('${a.id}',${i})">✕</button></div>`;};
+  const actCard=a=>{const hasF=a.firma&&a.firma.length;const nc=hasF?VCore.derive().filter(c=>c.actId===a.id).length:0;
+    return `<div class="card" style="margin-bottom:10px;${hasF?'':'opacity:.92'}"><div class="bd">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+      <span style="flex:2;min-width:180px;font-weight:600">${esc(a.name||'(sin nombre)')}</span>
+      ${hasF?`<span class="chip gray">${nc} candidatas</span>`:'<span class="chip" style="background:#F6EED8;color:#8a6400;border-color:transparent">sin firma</span>'}
+      <button class="btn ghost sm" onclick="VCore.suggest('${a.id}')">✧ Sugerir firma</button>
+      ${hasF?`<button class="btn ghost sm" onclick="VCore.clearFirma('${a.id}')">Limpiar</button>`:''}
+    </div>
+    ${hasF?`<div class="muted small" style="font-weight:700;margin:2px 0 2px">Firma ambiental (mecanismos)</div>${a.firma.map((f,i)=>mecLine(a,f,i)).join('')}`:'<div class="muted small">Sin mecanismos. Usa “Sugerir firma” o añade uno abajo. Las actividades sin firma no se siembran.</div>'}
+    <div style="margin-top:6px"><select id="vc-addmec-${a.id}" style="width:auto;font-size:12px">${Object.entries(VCORE_LIB.mec).map(([k,m])=>`<option value="${k}">${k} · ${esc(m.n)}</option>`).join('')}</select>
+      <button class="btn ghost sm" onclick="VCore.addMec('${a.id}')">＋ mecanismo</button></div>
+    </div></div>`;};
+  // actividades reales agrupadas por etapa › componente
+  let actsHTML='';
+  if(!DB.activities.length){
+    actsHTML=`<div class="empty"><div class="ic">▦</div><h4>Aún no hay actividades en el proyecto</h4>
+      <p>El generador pone firma a las actividades reales de tu obra. Defínelas primero en <b>Etapas y actividades</b> —a mano o con una plantilla sectorial— y vuelve aquí.</p>
+      <div class="rowbtns" style="justify-content:center">
+        <button class="btn" onclick="Router.go('stages')">▦ Ir a Etapas y actividades</button>
+        <button class="btn ghost" onclick="Screens._loadTemplate&&Screens._loadTemplate()">⊕ Cargar plantilla sectorial</button>
+      </div></div>`;
+  } else {
+    DB.stages.forEach(s=>{const acts=Data.activitiesOf(s.id);if(!acts.length)return;
+      actsHTML+=`<div class="muted small" style="text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin:14px 0 6px;color:var(--brand-d)">${esc(s.name)}</div>`;
+      // agrupar por componente
+      const byComp={};acts.forEach(a=>{const c=Data.componentOf(a);const cn=c?c.name:'General';(byComp[cn]=byComp[cn]||[]).push(a);});
+      Object.keys(byComp).forEach(cn=>{actsHTML+=`<div class="muted small" style="font-weight:600;margin:4px 0 4px">${esc(cn)}</div>`+byComp[cn].map(actCard).join('');});
+    });
+    // actividades sin etapa/componente resuelto (por si acaso)
+    const orphan=DB.activities.filter(a=>!Data.stageOf(a));
+    if(orphan.length)actsHTML+=`<div class="muted small" style="font-weight:700;margin:14px 0 6px">Sin etapa asignada</div>`+orphan.map(actCard).join('');
+  }
+  const recs=VCORE_LIB.receptores();const ausentes=new Set(v.ausentes||[]);
+  const byMedio={};recs.forEach(r=>{(byMedio[r.medio]=byMedio[r.medio]||[]).push(r);});
+  const recHTML=Object.keys(byMedio).map(md=>`<div style="margin-bottom:8px"><div class="muted small" style="font-weight:700">${esc(VCORE_LIB.medios[md])}</div>
+    ${byMedio[md].map(r=>{const key=r.medio+'|'+r.componente;const on=!ausentes.has(key);return `<span class="chip ${on?'brand':'gray'}" style="cursor:pointer;margin:2px" onclick="VCore.toggleRec('${esc(key)}')">${on?'✓ ':'✕ '}${esc(r.componente)}</span>`;}).join('')}</div>`).join('');
+  return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 0A · VALIA-Core A/B</div><h2>Generador de matriz por firma ambiental</h2>
+    <div class="sub">Pon la <b>firma</b> (mecanismos que emite) a las actividades reales de tu obra. El generador deriva las interacciones (reglas A-01…A-06) y <b>siembra la matriz</b> del Paso 04. <b>Solo se siembran las actividades con firma.</b></div></div>
+    <div class="rowbtns"><button class="btn ghost sm" onclick="Router.go('stages')">▦ Editar actividades</button>${st.sinFirma?`<button class="btn ghost sm" onclick="VCore.suggestAll()">✧ Sugerir firma a las ${st.sinFirma} sin firma</button>`:''}</div></div>
+
+  <div class="alert" style="margin-bottom:16px;background:var(--surface-2)"><span class="ai">✦</span><span>El generador <b>no crea actividades</b>: usa las de tu proyecto. Al sembrar crea solo factores, interacciones e impactos para las actividades con firma. Las <b>salvaguardas</b> viajan con cada impacto y, si pre-valoras con VALIA, imponen su piso automáticamente.</span></div>
+
+  <div class="card"><div class="hd"><h3>Actividades del proyecto y su firma</h3><span class="desc">${st.conFirma}/${st.totalAct} con firma</span></div>
+    <div class="bd">${actsHTML}</div>
+  </div>
+
+  <div class="card"><div class="hd"><h3>Salvaguardas del sitio</h3><span class="desc">no compensables</span></div><div class="bd">
+    <div class="rowbtns" style="margin-bottom:12px;gap:8px;flex-wrap:wrap;align-items:end">
+      <select id="vc-svtipo" style="width:auto">${VCORE_LIB.salvaguardas.map(([t,l])=>`<option value="${t}">${esc(l)}</option>`).join('')}</select>
+      <select id="vc-svrec" style="width:auto">${recs.map(r=>`<option value="${r.medio}|${esc(r.componente)}">${esc(VCORE_LIB.medios[r.medio])} · ${esc(r.componente)}</option>`).join('')}</select>
+      <button class="btn sm" onclick="VCore.addSalv()">＋ Añadir</button>
+    </div>
+    ${v.salvaguardas.length?`<table class="tbl" style="width:100%"><thead><tr><th>Tipo</th><th>Receptor</th><th></th></tr></thead><tbody>
+      ${v.salvaguardas.map((s,i)=>`<tr><td><span class="chip flag">⚑ ${esc(s.tipo)}</span></td><td>${esc(VCORE_LIB.medios[s.medio]||'')} · ${esc(s.componente||'')}</td><td><button class="btn ghost sm" onclick="VCore.rmSalv(${i})">✕</button></td></tr>`).join('')}
+    </tbody></table>`:'<div class="muted small">Sin salvaguardas. Si el sitio tiene manglar, Ramsar, especie protegida o acuífero crítico, decláralas.</div>'}
+  </div></div>
+
+  <details class="card"><summary style="padding:14px 18px;cursor:pointer;font-weight:600">Receptores presentes en el sitio (${recs.length-ausentes.size}/${recs.length}) — desmarca los ausentes</summary>
+    <div class="bd" style="border-top:1px solid var(--line-2)">${recHTML}</div></details>
+
+  <div class="card"><div class="hd"><h3>Derivación y siembra</h3></div><div class="bd">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="chip brand">${st.cand} candidatas</span>
+      <span class="chip" style="background:#F7E0E1;color:#C0392B;border-color:transparent">${st.exp} revisión experta</span>
+      <span class="chip" style="background:#E4EEF5;color:#25638F;border-color:transparent">${st.asi} asistidas</span>
+      <span class="chip" style="background:#E7F1E9;color:#2E7D46;border-color:transparent">${st.auto} autoevaluables</span>
+      <span class="chip flag">${st.flag} con salvaguarda</span>
+      ${st.sinFirma?`<span class="chip" style="background:#F6EED8;color:#8a6400;border-color:transparent">${st.sinFirma} actividad(es) sin firma (no se sembrarán)</span>`:''}
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer"><input type="checkbox" id="vc-preval" checked style="width:auto"> Pre-valorar con VALIA-Core (A* de la intensidad, R* de la salvaguarda; editable después)</label>
+    <button class="btn" onclick="VCore.seed(document.getElementById('vc-preval').checked)" ${st.cand?'':'disabled style="opacity:.5"'}>✦ Sembrar la matriz (Paso 04)</button>
+    ${DB.impacts.length?'<div class="muted small" style="margin-top:8px">La siembra <b>agrega</b> a lo existente (no duplica interacciones ni impactos ya creados por el generador).</div>':''}
+  </div></div>`;
+};
+
+
 /* ---------- 01 · PROYECTO ---------- */
 Screens.project=function(){
   const p=DB.project;
@@ -1529,10 +1865,10 @@ Screens.project=function(){
       <div class="grid2">${F('code','Clave / expediente','MIA-2026-…')}${F('sector','Sector','Vías / Logística / Urbano')}</div>
       <div class="grid2">${F('type','Tipo de obra','Infraestructura portuaria')}${F('subsector','Subsector','Terminal intermodal')}</div>
       ${F('promoter','Promovente','Razón social')}
-      <div class="grid2">${F('responsible','Responsable de la evaluación','Nombre')}
-        <div class="field"><label>Modalidad</label><select id="p_modality" onchange="Screens._pset('modality',this.value)">
-          ${['','Particular','Regional','Informe preventivo'].map(o=>`<option ${p.modality===o?'selected':''}>${o}</option>`).join('')}
-        </select></div></div>
+      <div class="grid2">${F('responsible','Responsable de la evaluación','Nombre')}${F('cedula','Cédula profesional','Número de cédula profesional')}</div>
+      <div class="field"><label>Modalidad</label><select id="p_modality" onchange="Screens._pset('modality',this.value)">
+        ${['','Particular','Regional','Informe preventivo'].map(o=>`<option ${p.modality===o?'selected':''}>${o}</option>`).join('')}
+      </select></div>
     </div></div>
 
     <div class="card"><div class="hd"><h3>Localización y espacial</h3></div><div class="bd">
@@ -1847,16 +2183,23 @@ Screens.matrix=function(){
     <div class="rowbtns" style="justify-content:center">${!DB.activities.length?'<button class="btn ghost" onclick="Router.go(\'stages\')">Ir a actividades</button>':''}${!DB.factors.length?'<button class="btn ghost" onclick="Router.go(\'factors\')">Ir a factores</button>':''}</div></div></div></div>`;
   }
   const acts=Data.activitiesOrdered();
-  const facts=DB.factors.slice();
+  // Orden estable de la matriz, independiente de cómo se generaron: medio → componente → factor
+  const medioOrder=(code)=>{const ix=CATALOG.medios.findIndex(m=>m.c===code);return ix<0?99:ix;};
+  const facts=DB.factors.slice().sort((a,b)=>
+    (medioOrder(a.medium)-medioOrder(b.medium)) ||
+    String(a.component||'').localeCompare(String(b.component||''),'es') ||
+    String(a.name||'').localeCompare(String(b.name||''),'es'));
+  // Tramos contiguos de medio (para agrupar con rowspan la columna de la izquierda)
+  const medioCellFor={}; {let i=0; while(i<facts.length){const code=facts[i].medium;let j=i;while(j<facts.length&&facts[j].medium===code)j++;medioCellFor[facts[i].id]={label:Catalog.medioLabel(code)||'(sin medio)',count:j-i};i=j;}}
   // Agrupadores contiguos (acts ya viene en orden Etapa›Componente›Actividad)
   const COLW=30;
   const runsBy=(keyFn,labelFn)=>{const r=[];acts.forEach(a=>{const k=keyFn(a);const last=r[r.length-1];if(last&&last.k===k)last.span++;else r.push({k,span:1,label:labelFn(a)});});return r;};
   const stageRuns=runsBy(a=>{const s=Data.stageOf(a);return s?s.id:'__';},a=>{const s=Data.stageOf(a);return s?s.name:'(sin etapa)';});
   const compRuns=runsBy(a=>{const c=Data.componentOf(a);return c?c.id:'__';},a=>{const c=Data.componentOf(a);return c?c.name:'(sin componente)';});
-  const grpRow=(cls,corner,runs)=>`<tr class="grp ${cls}"><th class="corner">${corner}</th>`+
+  const grpRow=(cls,corner,runs)=>`<tr class="grp ${cls}"><th class="corner mc"></th><th class="corner">${corner}</th>`+
     runs.map(r=>`<th colspan="${r.span}" title="${esc(r.label)}"><div class="grp-lbl" style="width:${r.span*COLW}px">${esc(r.label)}</div></th>`).join('')+`<th class="grp-sum"></th></tr>`;
   let head=grpRow('grp1','Etapa',stageRuns)+grpRow('grp2','Componente',compRuns)+
-    `<tr class="acts"><th class="corner">Factor ambiental \\ Actividad</th>`+
+    `<tr class="acts"><th class="corner mc">Medio</th><th class="corner">Factor ambiental \\ Actividad</th>`+
     acts.map(a=>`<th title="${esc(a.name)}  ·  ${esc(Data.activityPath(a))}"><div class="comp-head">${esc(a.name)}</div></th>`).join('')+
     `<th class="sumcorner" title="Σ impactos del factor (fila)">Σ</th></tr>`;
   const colSum={}; acts.forEach(a=>colSum[a.id]=0); let grand=0;
@@ -1873,14 +2216,15 @@ Screens.matrix=function(){
         return `<td><div class="cell ${ncls}" onclick="Screens._toggleCell('${a.id}','${f.id}')" title="${title}">${imps.length?`<span class="imn">${imps.length}</span>`:(on?'✓':'')}</div></td>`;
       }).join('');
     grand+=rowSum;
-    return `<tr><th title="${esc(f.name)}">${esc(Data.factorLabel(f))}</th>`+cells+`<td class="sumcell" title="Total de la fila">${rowSum||''}</td></tr>`;
+    const mcell=medioCellFor[f.id]?`<th class="medio-col" rowspan="${medioCellFor[f.id].count}" title="${esc(medioCellFor[f.id].label)}"><div class="medio-rot">${esc(medioCellFor[f.id].label)}</div></th>`:'';
+    return `<tr>${mcell}<th title="${esc(f.name)}">${esc(Data.factorLabel(f))}</th>`+cells+`<td class="sumcell" title="Total de la fila">${rowSum||''}</td></tr>`;
   }).join('');
-  body+=`<tr class="sumrow"><th class="corner">Σ actividad</th>`+acts.map(a=>`<td title="Total de la columna">${colSum[a.id]||''}</td>`).join('')+`<td class="grand" title="Total de impactos">${grand||''}</td></tr>`;
+  body+=`<tr class="sumrow"><th class="medio-col"></th><th class="corner">Σ actividad</th>`+acts.map(a=>`<td title="Total de la columna">${colSum[a.id]||''}</td>`).join('')+`<td class="grand" title="Total de impactos">${grand||''}</td></tr>`;
   const nInter=DB.interactions.filter(i=>i.exists).length;
   const nImp=DB.impacts.length;
   return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 04 · Cruce</div><h2>Matriz de interacción</h2>
     <div class="sub">Marca las celdas donde una actividad puede afectar a un factor. Una celda activa puede generar uno o varios impactos. El número en la celda indica cuántos impactos tiene.</div></div>
-    <div class="rowbtns"><span class="chip gray">${nInter} interacciones</span><span class="chip gray">${nImp} impactos</span></div></div>
+    <div class="rowbtns"><span class="chip gray">${nInter} interacciones</span><span class="chip gray">${nImp} impactos</span><button class="btn ghost" onclick="Export.matrixPng()">🖼 Imagen (PNG)</button><button class="btn ghost" onclick="Export.matrixXls()">⊞ Excel</button></div></div>
     <div class="card"><div class="bd" style="padding:10px">
       <div class="matrix-wrap" id="mtxScroll" onscroll="Screens._mtxSaveScroll(this)"><table class="matrix"><thead>${head}</thead><tbody>${body}</tbody></table></div>
     </div></div>
@@ -2010,27 +2354,84 @@ Screens.impacts=function(){
     <button class="btn" onclick="Router.go('matrix')">Ir a la matriz</button></div></div></div>`;
   }
   const M=getMethod();
-  const byStage={};
-  DB.impacts.forEach(i=>{const a=Data.activity(i.activity_id);const st=a?Data.stageOf(a):null;const k=st?st.name:'Sin etapa';(byStage[k]=byStage[k]||[]).push(i);});
-  const groups=Object.entries(byStage).map(([stage,imps])=>`
-    <div class="card"><div class="hd"><h3>${esc(stage)}</h3><span class="desc">${imps.length} impacto(s)</span></div><div class="bd">
-    ${imps.map(i=>{const a=Data.activity(i.activity_id),f=Data.factor(i.factor_id);const as=Data.initialAssess(i.id);
-      const ci=as&&as.cls?M.clsInfo(as.cls):null;
-      return `<div class="imp-row">
-        <span class="idx">${esc(i.id.slice(0,10))}</span>
-        <div class="info"><div class="nm">${esc(i.name)}</div>
-          <div class="meta"><span>${a?esc(Data.componentOf(a)?Data.componentOf(a).name+' · ':''):''}${esc(a?a.name:'—')} → ${esc(f?f.name:'—')}</span><span class="nat-tag ${i.nature==='POS'?'p':'n'}">${i.nature==='POS'?'▲':'▼'} ${i.nature==='POS'?'Positivo':'Negativo'}</span></div></div>
-        ${as&&as.complete?`<span class="score" style="color:var(--${clsVar(ci.cls)})">${fmtScore(getMethod(),as.score)}</span><span class="chip ${ci.cls}">${ci.label}</span>`:'<span class="chip gray">Sin valorar</span>'}
-        <button class="btn ghost sm" onclick="Assess.edit('${i.id}')">${as&&as.complete?'Editar':'Evaluar'}</button>
-        <button class="iconbtn del" onclick="Screens._delImpact('${i.id}')">🗑</button>
-      </div>`;}).join('')}
-    </div></div>`).join('');
+  const isValia=M.family==='valia';
+  const expertOnly=!!Screens._impExpertOnly;
+  const sort=Screens._impSort||'etapa';
+  // orden global de actividades (para ordenar por etapa/componente/actividad)
+  const ordered=(Data.activitiesOrdered?Data.activitiesOrdered():DB.activities);
+  const actOrder={}; ordered.forEach((a,ix)=>actOrder[a.id]=ix);
+  const medioIx=(code)=>{ try{ const ix=CATALOG.medios.findIndex(m=>m.c===code); return ix<0?99:ix; }catch(e){ return 99; } };
+  // enriquecer impactos con campos derivados
+  const rowsData=DB.impacts.map(i=>{
+    const a=Data.activity(i.activity_id), f=Data.factor(i.factor_id);
+    const st=a?Data.stageOf(a):null, comp=a?Data.componentOf(a):null;
+    const as=Data.initialAssess(i.id); const valued=!!(as&&as.complete);
+    const clsRank=valued?M.classes.findIndex(c=>c.id===as.cls):-1;
+    const ci=valued&&as.cls?M.clsInfo(as.cls):null;
+    const flag=isValia?VCore.flagFor(i):{type:'',route:''};
+    return { i,a,f,st,comp,as,valued,ci,flag,
+      etapa:st?st.name:'Sin etapa', etapaSeq:st?(st.sequence||0):999,
+      compObra:comp?comp.name:'Sin componente',
+      actName:a?a.name:'Sin actividad', actIx:actOrder[i.activity_id]!=null?actOrder[i.activity_id]:9999,
+      medio:f&&f.medium?Catalog.medioLabel(f.medium):'Sin medio', medioOrd:f?medioIx(f.medium):99,
+      compAmb:(f&&f.component)?f.component:'Sin componente ambiental',
+      factor:f?f.name:'Sin factor',
+      impName:i.name||'', aspecto:i.aspect_name||'Sin aspecto',
+      score:valued?as.score:null, abs:valued?(as.abs!=null?as.abs:Math.abs(as.score)):-1,
+      clsRankV:clsRank };
+  });
+  // definición de criterios de orden
+  const SORTS={
+    calificacion:{label:'Calificación (score del método)',mode:'flat',cmp:(a,b)=>(b.valued-a.valued)||(b.abs-a.abs)},
+    significancia:{label:'Significancia',mode:'flat',cmp:(a,b)=>(b.valued-a.valued)||(b.clsRankV-a.clsRankV)||(b.abs-a.abs)},
+    etapa:{label:'Etapa',mode:'group',keyOf:x=>x.etapa,ord:x=>x.etapaSeq},
+    compObra:{label:'Componente (obra)',mode:'group',keyOf:x=>x.compObra,ord:x=>x.etapaSeq*1000+(x.comp?(x.comp.sequence||0):999)},
+    actividad:{label:'Actividad',mode:'group',keyOf:x=>x.actName,ord:x=>x.actIx},
+    medio:{label:'Medio ambiental',mode:'group',keyOf:x=>x.medio,ord:x=>x.medioOrd},
+    compAmb:{label:'Componente ambiental',mode:'group',keyOf:x=>x.compAmb,ord:x=>x.compAmb.toLowerCase()},
+    factor:{label:'Factor ambiental',mode:'group',keyOf:x=>x.factor,ord:x=>x.factor.toLowerCase()},
+    impacto:{label:'Impacto ambiental (A–Z)',mode:'flat',cmp:(a,b)=>a.impName.localeCompare(b.impName,'es')},
+    aspecto:{label:'Aspecto ambiental',mode:'group',keyOf:x=>x.aspecto,ord:x=>x.aspecto.toLowerCase()}
+  };
+  const S=SORTS[sort]||SORTS.etapa;
+  const expertN=isValia?rowsData.filter(r=>r.flag.route==='EXPERTA').length:0;
+  const flagN=isValia?rowsData.filter(r=>r.flag.type).length:0;
+  let rowsView=rowsData;
+  if(isValia&&expertOnly)rowsView=rowsData.filter(r=>r.flag.route==='EXPERTA');
+  const rowHTML=(r)=>`<div class="imp-row">
+        <span class="idx">${esc(r.i.id.slice(0,10))}</span>
+        <div class="info"><div class="nm">${esc(r.i.name)}${isValia&&r.flag.type?` <span class="chip flag" title="Receptor con salvaguarda no compensable">⚑ ${esc(VCore.salvShort(r.flag.type))}</span>`:''}${isValia&&r.flag.route==='EXPERTA'?` <span class="chip" style="background:#F7E0E1;color:#C0392B;border-color:transparent" title="Impacto sobre receptor protegido: requiere revisión por experto">Revisión experta</span>`:''}</div>
+          <div class="meta"><span>${esc(r.medio)} › ${esc(r.compAmb)} · ${esc(r.compObra)} · ${esc(r.actName)} → ${esc(r.factor)}${r.aspecto&&r.aspecto!=='Sin aspecto'?' · '+esc(r.aspecto):''}</span><span class="nat-tag ${r.i.nature==='POS'?'p':'n'}">${r.i.nature==='POS'?'▲':'▼'} ${r.i.nature==='POS'?'Positivo':'Negativo'}</span></div></div>
+        ${r.valued?`<span class="score" style="color:var(--${clsVar(r.ci.cls)})">${fmtScore(M,r.score)}</span><span class="chip ${r.ci.cls}">${r.ci.label}</span>`:'<span class="chip gray">Sin valorar</span>'}
+        <button class="btn ghost sm" onclick="Assess.edit('${r.i.id}')">${r.valued?'Editar':'Evaluar'}</button>
+        <button class="iconbtn del" onclick="Screens._delImpact('${r.i.id}')">🗑</button>
+      </div>`;
+  let listHTML='';
+  if(S.mode==='flat'){
+    const rs=rowsView.slice().sort(S.cmp);
+    listHTML=`<div class="card"><div class="hd"><h3>${esc(S.label)}</h3><span class="desc">${rs.length} impacto(s)</span></div><div class="bd">${rs.map(rowHTML).join('')}</div></div>`;
+  } else {
+    const groups={};
+    rowsView.forEach(r=>{const k=S.keyOf(r); if(!groups[k])groups[k]={ord:S.ord(r),rows:[]}; groups[k].rows.push(r);});
+    listHTML=Object.entries(groups).sort((A,B)=>{const oa=A[1].ord,ob=B[1].ord; return (typeof oa==='number'&&typeof ob==='number')?oa-ob:String(oa).localeCompare(String(ob),'es');})
+      .map(([k,g])=>`<div class="card"><div class="hd"><h3>${esc(k)}</h3><span class="desc">${g.rows.length} impacto(s)</span></div><div class="bd">${g.rows.map(rowHTML).join('')}</div></div>`).join('');
+  }
+  const opts=Object.entries(SORTS).map(([k,v])=>`<option value="${k}" ${sort===k?'selected':''}>${esc(v.label)}</option>`).join('');
   const done=DB.impacts.filter(i=>{const as=Data.initialAssess(i.id);return as&&as.complete;}).length;
+  const valiaBar=(isValia&&flagN)?`<div class="alert" style="margin-bottom:14px;background:#FBEDED;border-color:#E7C3C3"><span class="ai" style="color:#C0392B">⚑</span><span><b>${flagN} impacto(s) sobre receptores con salvaguarda</b> (no compensable) · <b>${expertN}</b> requieren revisión por experto. VALIA-Core les aplica piso ≥ Alto.
+    <button class="btn ghost sm" style="margin-left:8px" onclick="Screens._toggleExpert()">${expertOnly?'Ver todos':'Ver solo revisión experta'}</button></span></div>`:'';
   return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 05 · Identificación</div><h2>Impactos identificados</h2>
-    <div class="sub">${DB.impacts.length} impacto(s) · ${done} valorados · ${DB.impacts.length-done} pendientes. Cada impacto es una entidad independiente con su mecanismo causa–efecto.</div></div>
-    <button class="btn ghost" onclick="Router.go('matrix')">＋ Desde la matriz</button></div>
-    ${groups}`;
+    <div class="sub">${DB.impacts.length} impacto(s) · ${done} valorados · ${DB.impacts.length-done} pendientes.${isValia&&expertOnly?` <b>Mostrando solo revisión experta (${expertN}).</b>`:''} Cada impacto es una entidad independiente con su mecanismo causa–efecto.</div></div>
+    <div class="rowbtns" style="align-items:center;gap:8px">
+      <button class="btn ghost" onclick="Router.go('matrix')">＋ Desde la matriz</button>
+      <span class="small muted" style="margin-left:6px">Ordenar por</span>
+      <select onchange="Screens._setImpSort(this.value)" style="min-width:210px">${opts}</select>
+    </div></div>
+    ${valiaBar}
+    ${listHTML}`;
 };
+Screens._setImpSort=function(v){ Screens._impSort=v; Router.refresh(); };
+Screens._toggleExpert=function(){ Screens._impExpertOnly=!Screens._impExpertOnly; Router.refresh(); };
 
 /* ============================================================
    10. EDITOR DE VALORACIÓN (motor activo)
@@ -2049,6 +2450,9 @@ const Assess={
       DB.assessments.push(as);
     }
     as.method=M.id;
+    // VALIA: preselecciona Salvaguarda=Sí si el receptor está protegido y aún no se ha fijado (no pisa una elección previa)
+    if(M.family==='valia'){ const fl=VCore.flagFor(Data.impact(impId));
+      if(fl.type && (!as.criteria.SV || as.criteria.SV.value==null)){ as.criteria.SV={value:2,justification:'Auto: receptor con salvaguarda ('+VCore.salvShort(fl.type)+') — no compensable, piso ≥ Alto',source:'',confidence:''}; } }
     Router.current='assess'; Router.refresh();
   }
 };
@@ -2070,12 +2474,14 @@ Screens.assess=function(){
 
   return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 06 · Caracterización · ${Assess.type==='RESIDUAL'?'RESIDUAL':'INICIAL'}</div>
     <h2>${esc(imp.name)}</h2>
+    <div class="pill-row" style="margin-top:5px;gap:6px">${f&&f.medium?`<span class="chip gray" title="Medio ambiental">Medio · ${esc(Catalog.medioLabel(f.medium))}</span>`:''}${f&&f.component?`<span class="chip brand" title="Componente ambiental">Componente · ${esc(f.component)}</span>`:''}</div>
     <div class="sub">${esc(a?Data.activityPath(a):(st?st.name:'—'))} · <b>${esc(a?a.name:'—')}</b> ${imp.aspect_name?'→ <i>'+esc(imp.aspect_name)+'</i> ':''}→ ${esc(f?f.name:'—')}</div></div>
     <div class="rowbtns">
       <button class="btn ghost sm" onclick="Assess._changeImpact()">↔ Cambiar impacto</button>
       ${Assess.type==='INITIAL'?'':'<button class="btn ghost sm" onclick="Assess.type=\'INITIAL\';Router.refresh()">Ver inicial</button>'}
     </div></div>
     ${Assess.type==='RESIDUAL'?(()=>{const ms=DB.measures.filter(m=>(m.impact_ids||[]).includes(imp.id));return `<div class="alert" style="margin-bottom:16px;background:var(--surface-2)"><span class="ai">❖</span><span>${ms.length?`<b>Medidas aplicadas a este impacto:</b> ${ms.map(m=>esc((typeof PMA!=='undefined'?PMA.outNum(m)+' · ':'')+(m.name||''))).join(' · ')}. Recaracteriza los criterios que estas medidas modifican (p. ej. intensidad, extensión, reversibilidad); el residual es una nueva valoración, no una reducción automática.`:'Aún no hay medidas asociadas a este impacto en el Plan de Manejo. El residual debe reflejar medidas concretas.'}</span></div>`;})():''}
+    ${(M.family==='valia')?(()=>{const fl=VCore.flagFor(imp);if(!fl.type)return '';return `<div class="alert" style="margin-bottom:16px;background:#FBEDED;border-color:#E7C3C3"><span class="ai" style="color:#C0392B">⚑</span><span><b>Receptor con salvaguarda: ${esc(VCore.salvShort(fl.type))}</b> (no compensable). VALIA-Core aplica un <b>piso ≥ Alto</b> a este impacto${fl.route==='EXPERTA'?' y <b>requiere revisión por experto</b>':''}. El criterio <b>Salvaguarda</b> se preseleccionó en “Sí”; la compensación no reduce su significancia.</span></div>`;})():''}
 
   <div style="display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start">
     <div>
@@ -2369,6 +2775,20 @@ const Chart={
     return `<div class="chart"><svg viewBox="0 0 ${w} ${h}">${CHART_CSS}${bars}</svg></div>`;
   },
   legend(cats){return `<div class="legend">${cats.map(c=>`<div class="li"><span class="sw" style="background:${c.color}"></span>${esc(c.label)}</div>`).join('')}</div>`;},
+  pie(data,opt={}){ // data:[{label,value,color}] — pastel con % y leyenda lateral
+    const size=opt.size||196,r=size/2-4,cx=size/2,cy=size/2;
+    const total=data.reduce((a,d)=>a+(d.value||0),0)||1; let ang=-Math.PI/2;
+    const slices=data.filter(d=>d.value>0).map(d=>{
+      const frac=d.value/total,a0=ang,a1=ang+frac*Math.PI*2; ang=a1;
+      const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+      const large=(a1-a0)>Math.PI?1:0,mid=(a0+a1)/2,lr=r*0.62,lx=cx+lr*Math.cos(mid),ly=cy+lr*Math.sin(mid),pct=Math.round(frac*100);
+      const t=frac>=0.05?`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#fff" style="font-size:11px;font-weight:700">${pct}%</text>`:'';
+      return `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} Z" fill="${d.color}" stroke="#fff" stroke-width="1.5"><title>${esc(d.label)}: ${d.value} (${pct}%)</title></path>${t}`;
+    }).join('');
+    const svg=`<div class="chart" style="flex:0 0 auto"><svg viewBox="0 0 ${size} ${size}" width="${size}">${CHART_CSS}${slices}</svg></div>`;
+    const leg=`<div class="legend" style="flex-direction:column;gap:5px;align-items:flex-start">${data.map(d=>{const pct=Math.round((d.value/total)*100);return `<div class="li"><span class="sw" style="background:${d.color}"></span>${esc(d.label)}<span class="muted" style="margin-left:5px">${d.value} · ${pct}%</span></div>`;}).join('')}</div>`;
+    return `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${svg}<div style="flex:1;min-width:170px">${leg}</div></div>`;
+  },
   donut(data,opt={}){ // data:[{label,value,color}]
     const size=opt.size||150,r=size/2-6,cx=size/2,cy=size/2,inner=r*0.58;
     const total=data.reduce((a,d)=>a+d.value,0)||1;let ang=-Math.PI/2;
@@ -2380,6 +2800,24 @@ const Chart={
       return `<path d="M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} L${xi1} ${yi1} A${inner} ${inner} 0 ${large} 0 ${xi0} ${yi0} Z" fill="${d.color}"><title>${d.label}: ${d.value}</title></path>`;
     }).join('');
     return `<div class="chart"><svg viewBox="0 0 ${size} ${size}" width="${size}">${CHART_CSS}${arcs}<text x="${cx}" y="${cy-4}" text-anchor="middle" class="val" style="font-size:22px">${total}</text><text x="${cx}" y="${cy+13}" text-anchor="middle" class="lbl" style="font-size:9px">impactos</text></svg></div>`;
+  },
+  // Versión SVG autónoma del pastel (con leyenda dentro) para exportar a PNG
+  pieFigureSVG(title,data){
+    const pd=180,r=pd/2-4,cx=16+pd/2,cyTop=34,cy=cyTop+pd/2;
+    const total=data.reduce((a,d)=>a+(d.value||0),0)||1; let ang=-Math.PI/2; let slices='';
+    data.filter(d=>d.value>0).forEach(d=>{
+      const frac=d.value/total,a0=ang,a1=ang+frac*2*Math.PI; ang=a1;
+      const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+      const large=(a1-a0)>Math.PI?1:0,mid=(a0+a1)/2,lr=r*0.6,lx=cx+lr*Math.cos(mid),ly=cy+lr*Math.sin(mid),pct=Math.round(frac*100);
+      slices+=`<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} Z" fill="${d.color}" stroke="#fff" stroke-width="1.5"/>`;
+      if(frac>=0.05)slices+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#fff" style="font-size:11px;font-weight:700;font-family:system-ui,Arial">${pct}%</text>`;
+    });
+    const legX=16+pd+24; let ly=cyTop+4;
+    const longest=Math.max(1,...data.map(d=>String(d.label).length));
+    const legW=Math.max(150,Math.round(longest*6.6)+96);
+    const legend=data.map(d=>{const pct=Math.round((d.value/total)*100);const s=`<rect x="${legX}" y="${ly}" width="12" height="12" rx="2" fill="${d.color}"/><text x="${legX+18}" y="${ly+10}" style="font-size:11px;fill:#3A3F45;font-family:system-ui,Arial">${esc(d.label)} — ${d.value} · ${pct}%</text>`;ly+=20;return s;}).join('');
+    const W=legX+legW+16,H=Math.max(cyTop+pd+16,ly+8);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#ffffff"/><text x="16" y="20" style="font-family:Georgia,serif;font-size:14px;font-weight:600;fill:#0A4744">${esc(title)}</text>${slices}${legend}</svg>`;
   },
   // Histograma por bandas (columnas verticales, orden fijo, color por banda) — para RIAM
   histogram(bands,opt={}){ // bands:[{label,value,color}] en orden −E … +E
@@ -2645,6 +3083,27 @@ const Results={
     const medMap={};MEDIA.forEach(m=>medMap[m.id]={label:m.label,values:{}});medMap['']={label:'Sin clasificar',values:{}};
     s.valued.forEach(x=>{const f=Data.factor(x.imp.factor_id);const k=(f&&f.medium)||'';if(medMap[k])medMap[k].values[x.as.cls]=(medMap[k].values[x.as.cls]||0)+1;});
     const medRows=Object.values(medMap).filter(r=>Object.keys(r.values).length);
+    // Cubos canónicos de significancia (según naturaleza): C/M/S/CR + Positivo (+ Neutro si aplica).
+    // Se usan en las gráficas para incluir los impactos positivos y mostrar siempre todas las clases, aun en cero.
+    const canonDefs=[{key:'compat',label:'Compatible',color:Chart.colors.compat},{key:'moder',label:'Moderado',color:Chart.colors.moder},{key:'sever',label:'Severo',color:Chart.colors.sever},{key:'critic',label:'Crítico',color:Chart.colors.critic},{key:'pos',label:'Positivo',color:Chart.colors.pos}];
+    const _bkt=(x)=>{const c=(M.clsInfo(x.as.cls)||{}).cls;if(x.imp.nature==='POS'||c==='pos')return 'pos';if(c==='compat')return 'compat';if(c==='moder')return 'moder';if(c==='sever')return 'sever';if(c==='critic')return 'critic';return 'neu';};
+    const canonCount={compat:0,moder:0,sever:0,critic:0,pos:0,neu:0};s.valued.forEach(x=>{canonCount[_bkt(x)]++;});
+    const canonCats=canonDefs.slice();if(canonCount.neu>0)canonCats.push({key:'neu',label:'Neutro',color:'#9AA0A6'});
+    const canonDist=canonCats.map(c=>({label:c.label,value:canonCount[c.key]||0,color:c.color}));
+    const stageMapC={};DB.stages.forEach(st=>stageMapC[st.id]={label:st.name,values:{}});
+    s.valued.forEach(x=>{const a=Data.activity(x.imp.activity_id);const st=a?Data.stageOf(a):null;if(st&&stageMapC[st.id]){const b=_bkt(x);stageMapC[st.id].values[b]=(stageMapC[st.id].values[b]||0)+1;}});
+    const stageRowsC=Object.values(stageMapC).filter(r=>Object.keys(r.values).length);
+    const medMapC={};MEDIA.forEach(m=>medMapC[m.id]={label:m.label,values:{}});medMapC['']={label:'Sin clasificar',values:{}};
+    s.valued.forEach(x=>{const f=Data.factor(x.imp.factor_id);const k=(f&&f.medium)||'';if(medMapC[k]){const b=_bkt(x);medMapC[k].values[b]=(medMapC[k].values[b]||0)+1;}});
+    const medRowsC=Object.values(medMapC).filter(r=>Object.keys(r.values).length);
+    // Pastel de significancia (Negativo C/M/S/CR + Positivo P), incluye clases en cero
+    const sigPie=[{label:'Negativo C',value:canonCount.compat,color:Chart.colors.compat},{label:'Negativo M',value:canonCount.moder,color:Chart.colors.moder},{label:'Negativo S',value:canonCount.sever,color:Chart.colors.sever},{label:'Negativo CR',value:canonCount.critic,color:Chart.colors.critic},{label:'Positivo P',value:canonCount.pos,color:Chart.colors.pos}];
+    if(canonCount.neu>0)sigPie.push({label:'Neutro',value:canonCount.neu,color:'#9AA0A6'});
+    // Pastel por componente ambiental (conteo total por componente presente)
+    const _pal=['#1F6F8B','#4FA3C7','#2E7D46','#A7D3A0','#B5651D','#E8B48A','#B23FA0','#7E57C2','#C0392B','#E8842B','#0E5E5A','#6B7280','#3B8C4E','#B98700'];
+    const compMap={};
+    s.valued.forEach(x=>{const f=Data.factor(x.imp.factor_id);const name=(f&&f.component)?f.component:'Sin componente ambiental';let order=999;if(f&&f.component){const comp=CATALOG.componentes.find(c=>c.n===f.component);if(comp){const mi=CATALOG.medios.findIndex(m=>m.c===comp.m);order=(mi<0?9:mi)*100+CATALOG.componentes.indexOf(comp);}}if(!compMap[name])compMap[name]={label:name,value:0,order};compMap[name].value++;});
+    const compDist=Object.values(compMap).sort((a,b)=>a.order-b.order).map((r,i)=>({label:r.label,value:r.value,color:_pal[i%_pal.length]}));
     const actMap={};s.valued.forEach(x=>{const a=Data.activity(x.imp.activity_id);const k=a?a.name:'—';actMap[k]=(actMap[k]||0)+1;});
     const actData=Object.entries(actMap).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([label,value])=>({label,value,color:Chart.colors.brand}));
     // Solo bandas con al menos un impacto, para no saturar la gráfica de distribución
@@ -2659,19 +3118,109 @@ const Results={
       s.valued.forEach(x=>{const cr=x.as.criteria||{};const mv=cr.M&&cr.M.value,iv=cr.I&&cr.I.value;if(mv==null||iv==null)return;const k=mv+'_'+iv;if(!agg[k])agg[k]={M:mv,I:iv,cls:x.as.cls,count:0};agg[k].count++;});
       scatterData=Object.values(agg).map(p=>({...p,color:clsHex[(M.clsInfo(p.cls)||{}).cls]||Chart.colors.brand}));
     }
-    return {s,clsCats,clsData,stageRows,medRows,actData,bandData,scatterData};
+    return {s,clsCats,clsData,stageRows,medRows,actData,bandData,scatterData,canonCats,canonDist,stageRowsC,medRowsC,sigPie,compDist};
+  },
+  /* ---- Tablas resumen cruzadas (por etapa / por componente ambiental) ---- */
+  summaryRows(groupFn){
+    const M=getMethod(); const s=computeStats(); const map={};
+    s.valued.forEach(x=>{
+      const g=groupFn(x); if(!g)return;
+      let b=map[g.key]; if(!b){b=map[g.key]={label:g.label,order:(g.order==null?999:g.order),c:0,m:0,s:0,cr:0,p:0,neu:0};}
+      const cls=(M.clsInfo(x.as.cls)||{}).cls;
+      if(x.imp.nature==='POS'||cls==='pos')b.p++;
+      else if(cls==='compat')b.c++;
+      else if(cls==='moder')b.m++;
+      else if(cls==='sever')b.s++;
+      else if(cls==='critic')b.cr++;
+      else b.neu++;
+    });
+    return Object.values(map).sort((a,b)=>a.order-b.order||((b.c+b.m+b.s+b.cr+b.p+b.neu)-(a.c+a.m+a.s+a.cr+a.p+a.neu)));
+  },
+  _sumStyle:'<style>.sumtbl{border-collapse:collapse;width:100%;font-size:13px}.sumtbl th,.sumtbl td{border:1px solid var(--line);padding:6px 9px;text-align:center}.sumtbl .lhead{background:#f1f3f5;text-align:left;vertical-align:middle;min-width:140px}.sumtbl .ghead{color:#fff;background:#5f6b7a;font-weight:700}.sumtbl .ghead.sumh,.sumtbl td.sumc{background:#eef1f4;color:var(--ink);font-weight:700}.sumtbl td.rlabel{text-align:left;font-weight:600;color:var(--ink-2)}.sumtbl tr.totrow td{background:#f1f3f5;font-weight:700}</style>',
+  summaryTable(headLabel, groupFn){
+    const rows=this.summaryRows(groupFn); if(!rows.length)return '<p class="muted small" style="padding:12px">Sin impactos valorados para tabular.</p>';
+    const anyNeu=rows.some(r=>r.neu>0);
+    const tot={c:0,m:0,s:0,cr:0,p:0,neu:0}; rows.forEach(r=>{['c','m','s','cr','p','neu'].forEach(k=>tot[k]+=r[k]);});
+    const rs=r=>r.c+r.m+r.s+r.cr+r.p+r.neu; const grand=rs(tot);
+    const H={c:'#2E7D46',m:'#F2C010',s:'#E8842B',cr:'#C0392B',p:'#2F86B4'};
+    const body=rows.map(r=>`<tr><td class="rlabel">${esc(r.label)}</td><td>${r.c}</td><td>${r.m}</td><td>${r.s}</td><td>${r.cr}</td>${anyNeu?`<td>${r.neu}</td>`:''}<td>${r.p}</td><td class="sumc">${rs(r)}</td></tr>`).join('');
+    return this._sumStyle+`<table class="tbl sumtbl"><thead>
+      <tr><th rowspan="2" class="lhead">${esc(headLabel)}</th><th colspan="4" class="ghead">NEGATIVO</th>${anyNeu?'<th rowspan="2" class="ghead">N</th>':''}<th class="ghead">POSITIVO</th><th rowspan="2" class="ghead sumh">SUMA</th></tr>
+      <tr><th style="background:${H.c};color:#fff">C</th><th style="background:${H.m};color:#1a1a1a">M</th><th style="background:${H.s};color:#fff">S</th><th style="background:${H.cr};color:#fff">CR</th><th style="background:${H.p};color:#fff">P</th></tr>
+      </thead><tbody>${body}
+      <tr class="totrow"><td>SUMA</td><td>${tot.c}</td><td>${tot.m}</td><td>${tot.s}</td><td>${tot.cr}</td>${anyNeu?`<td>${tot.neu}</td>`:''}<td>${tot.p}</td><td class="sumc">${grand}</td></tr>
+      </tbody></table>`;
+  },
+  _gStage(){ return (x)=>{const a=Data.activity(x.imp.activity_id);const st=a?Data.stageOf(a):null;if(!st)return {key:'__none',label:'(sin etapa)',order:999};const order=DB.stages.findIndex(s=>s.id===st.id);return {key:st.id,label:st.name,order:order<0?999:order};}; },
+  _gComp(){ return (x)=>{const f=Data.factor(x.imp.factor_id);const name=(f&&f.component)?f.component:'Sin componente ambiental';let order=999;if(f&&f.component){const comp=CATALOG.componentes.find(c=>c.n===f.component);if(comp){const mi=CATALOG.medios.findIndex(m=>m.c===comp.m);order=(mi<0?9:mi)*100+CATALOG.componentes.indexOf(comp);}}return {key:name,label:name,order};}; },
+  sumCSV(kind){
+    const headLabel=kind==='stage'?'Etapa del proyecto':'Componente ambiental';
+    const groupFn=kind==='stage'?this._gStage():this._gComp();
+    const rows=this.summaryRows(groupFn); if(!rows.length){Toast.show('Sin datos para exportar','warn');return;}
+    const anyNeu=rows.some(r=>r.neu>0); const rs=r=>r.c+r.m+r.s+r.cr+r.p+r.neu;
+    const head=[headLabel,'C','M','S','CR',...(anyNeu?['N']:[]),'P','SUMA'];
+    const lines=[head.join(',')]; const tot={c:0,m:0,s:0,cr:0,p:0,neu:0};
+    rows.forEach(r=>{['c','m','s','cr','p','neu'].forEach(k=>tot[k]+=r[k]);lines.push([`"${(r.label||'').replace(/"/g,'""')}"`,r.c,r.m,r.s,r.cr,...(anyNeu?[r.neu]:[]),r.p,rs(r)].join(','));});
+    lines.push(['SUMA',tot.c,tot.m,tot.s,tot.cr,...(anyNeu?[tot.neu]:[]),tot.p,rs(tot)].join(','));
+    Export._dl(Export._base()+'_resumen_'+kind+'.csv','\ufeff'+lines.join('\r\n'));
+  },
+  // Versión SVG de la tabla resumen (cuadrícula) para exportar a PNG
+  summaryTableSVG(title, headLabel, groupFn){
+    const rows=this.summaryRows(groupFn);
+    const anyNeu=rows.some(r=>r.neu>0);
+    const cols=[{k:'c',t:'C',bg:'#2E7D46',fg:'#fff'},{k:'m',t:'M',bg:'#F2C010',fg:'#1a1a1a'},{k:'s',t:'S',bg:'#E8842B',fg:'#fff'},{k:'cr',t:'CR',bg:'#C0392B',fg:'#fff'}];
+    if(anyNeu)cols.push({k:'neu',t:'N',bg:'#9AA0A6',fg:'#fff'});
+    cols.push({k:'p',t:'P',bg:'#2F86B4',fg:'#fff'});
+    const tot={c:0,m:0,s:0,cr:0,p:0,neu:0}; rows.forEach(r=>['c','m','s','cr','p','neu'].forEach(k=>tot[k]+=r[k]));
+    const rs=r=>r.c+r.m+r.s+r.cr+r.p+r.neu;
+    const pad=16,titleH=34,grpH=22,subH=22,rowH=24,wNum=46,wSum=58;
+    const longest=Math.max(headLabel.length,4,...rows.map(r=>String(r.label).length));
+    const wLabel=Math.min(260,Math.max(120,Math.round(longest*6.4)+16));
+    const nCols=cols.length, startX=pad+wLabel, sumX=startX+nCols*wNum, tableW=wLabel+nCols*wNum+wSum;
+    const W=pad*2+tableW, bodyY=titleH+grpH+subH, H=bodyY+(rows.length+1)*rowH+pad;
+    const txt=(x,y,t,o={})=>t===''||t==null?'':`<text x="${o.align==='left'?x+7:x}" y="${y}" text-anchor="${o.align==='left'?'start':'middle'}" dominant-baseline="middle" style="font-size:${o.fs||11}px;font-family:system-ui,Arial;fill:${o.fg||'#1B1E22'};font-weight:${o.fw||400}">${esc(String(t))}</text>`;
+    const box=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill||'#fff'}" stroke="#D5D8DC" stroke-width="1"/>`;
+    let s='';
+    // Cabecera: etiqueta (rowspan) + NEGATIVO + [NEUTRO] + POSITIVO + SUMA(rowspan)
+    s+=box(pad,titleH,wLabel,grpH+subH,'#f1f3f5')+txt(pad,titleH+(grpH+subH)/2,headLabel,{align:'left',fw:700});
+    const negW=wNum*4;
+    s+=box(startX,titleH,negW,grpH,'#5f6b7a')+txt(startX+negW/2,titleH+grpH/2,'NEGATIVO',{fg:'#fff',fw:700});
+    let gx=startX+negW;
+    if(anyNeu){s+=box(gx,titleH,wNum,grpH,'#5f6b7a')+txt(gx+wNum/2,titleH+grpH/2,'NEUTRO',{fg:'#fff',fw:700,fs:9});gx+=wNum;}
+    s+=box(gx,titleH,wNum,grpH,'#5f6b7a')+txt(gx+wNum/2,titleH+grpH/2,'POSITIVO',{fg:'#fff',fw:700,fs:9});
+    s+=box(sumX,titleH,wSum,grpH+subH,'#eef1f4')+txt(sumX+wSum/2,titleH+(grpH+subH)/2,'SUMA',{fw:700});
+    // sub-cabecera de columnas con color
+    cols.forEach((c,i)=>{const x=startX+i*wNum;s+=box(x,titleH+grpH,wNum,subH,c.bg)+txt(x+wNum/2,titleH+grpH+subH/2,c.t,{fg:c.fg,fw:700});});
+    // filas
+    rows.forEach((r,ri)=>{const y=bodyY+ri*rowH;
+      s+=box(pad,y,wLabel,rowH,'#fff')+txt(pad,y+rowH/2,r.label,{align:'left',fw:600,fg:'#3A3F45'});
+      cols.forEach((c,i)=>{const x=startX+i*wNum;s+=box(x,y,wNum,rowH,'#fff')+txt(x+wNum/2,y+rowH/2,r[c.k]);});
+      s+=box(sumX,y,wSum,rowH,'#f7f9fb')+txt(sumX+wSum/2,y+rowH/2,rs(r),{fw:700});
+    });
+    // totales
+    const yt=bodyY+rows.length*rowH;
+    s+=box(pad,yt,wLabel,rowH,'#f1f3f5')+txt(pad,yt+rowH/2,'SUMA',{align:'left',fw:700});
+    cols.forEach((c,i)=>{const x=startX+i*wNum;s+=box(x,yt,wNum,rowH,'#f1f3f5')+txt(x+wNum/2,yt+rowH/2,tot[c.k],{fw:700});});
+    s+=box(sumX,yt,wSum,rowH,'#e7ecf1')+txt(sumX+wSum/2,yt+rowH/2,rs(tot),{fw:700});
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#ffffff"/><text x="16" y="20" style="font-family:Georgia,serif;font-size:14px;font-weight:600;fill:#0A4744">${esc(title)}</text>${s}</svg>`;
   },
   figures(){
     const d=Results.figData(); const M=d.s.M; const out=[];
+    const _isR=M.family==='riam';
+    const _dist=_isR?d.clsData:d.canonDist, _cats=_isR?d.clsCats:d.canonCats, _st=_isR?d.stageRows:d.stageRowsC, _md=_isR?d.medRows:d.medRowsC;
     if(M.family==='leopold')
       out.push({key:'dispersion_mi',title:'Dispersión Magnitud–Importancia (Leopold)',svg:ImgExport.figure('Dispersión Magnitud–Importancia (Leopold)',Chart.scatter(d.scatterData))});
     if(M.family==='riam')
       out.push({key:'histograma_bandas',title:'Histograma por bandas (RIAM)',svg:ImgExport.figure('Histograma por bandas (RIAM)',Chart.histogram(d.bandData))});
     else
-      out.push({key:'distribucion',title:'Distribución por significancia',svg:ImgExport.figure('Distribución por significancia',Chart.bar(d.clsData,{w:360,padL:110}))});
-    if(d.stageRows.length)out.push({key:'por_etapa',title:'Impactos por etapa',svg:ImgExport.figure('Impactos por etapa',Chart.stacked(d.stageRows,d.clsCats),d.clsCats)});
-    if(d.medRows.length)out.push({key:'por_medio',title:'Impactos por medio ambiental',svg:ImgExport.figure('Impactos por medio ambiental',Chart.stacked(d.medRows,d.clsCats),d.clsCats)});
+      out.push({key:'distribucion',title:'Distribución por significancia',svg:ImgExport.figure('Distribución por significancia',Chart.bar(_dist,{w:360,padL:110}))});
+    if(_st.length)out.push({key:'por_etapa',title:'Impactos por etapa',svg:ImgExport.figure('Impactos por etapa',Chart.stacked(_st,_cats),_cats)});
+    if(_md.length)out.push({key:'por_medio',title:'Impactos por medio ambiental',svg:ImgExport.figure('Impactos por medio ambiental',Chart.stacked(_md,_cats),_cats)});
     out.push({key:'por_actividad',title:'Actividades con más impactos',svg:ImgExport.figure('Actividades con más impactos',Chart.bar(d.actData))});
+    out.push({key:'pie_significancia',title:'Distribución por significancia (%)',svg:Chart.pieFigureSVG('Distribución por significancia (%)',d.sigPie)});
+    if(d.compDist.length)out.push({key:'pie_componente',title:'Impactos por componente ambiental (%)',svg:Chart.pieFigureSVG('Impactos por componente ambiental (%)',d.compDist)});
+    out.push({key:'resumen_etapa',title:'Resumen por etapa del proyecto',svg:Results.summaryTableSVG('Resumen por etapa del proyecto','ETAPA DEL PROYECTO',Results._gStage())});
+    out.push({key:'resumen_componente',title:'Resumen por componente ambiental',svg:Results.summaryTableSVG('Resumen por componente ambiental','COMPONENTE AMBIENTAL',Results._gComp())});
     out.push({key:'matriz_importancias',title:'Matriz final de importancias',svg:Chart.matrixSVG()});
     return out;
   },
@@ -3462,6 +4011,9 @@ Screens.results=function(){
       <div class="card"><div class="bd"><div class="empty"><div class="ic">▚</div><h4>Sin impactos valorados</h4><p>Los resultados y gráficas aparecen cuando valoras al menos un impacto.</p><button class="btn" onclick="Router.go('assess')">Ir a valoración</button></div></div></div>`;
   }
   const d=Results.figData(); const clsCats=d.clsCats, clsData=d.clsData, stageRows=d.stageRows, medRows=d.medRows, actData=d.actData, bandData=d.bandData;
+  const isRIAM=M.family==='riam';
+  const distData=isRIAM?clsData:d.canonDist;
+  const stkCats=isRIAM?clsCats:d.canonCats, stkStage=isRIAM?stageRows:d.stageRowsC, stkMed=isRIAM?medRows:d.medRowsC;
 
   return `<div class="page-head"><div class="titles"><div class="step-tag">Paso 08 · Salidas</div><h2>Resultados de la evaluación</h2>
     <div class="sub">Método ${esc(M.name)} · ${s.valuedN} de ${s.total} impactos valorados</div></div>
@@ -3471,6 +4023,11 @@ Screens.results=function(){
     <div class="stat brand"><span class="bar"></span><div class="v">${s.total}</div><div class="l">Impactos totales</div></div>
     <div class="stat brand"><span class="bar"></span><div class="v">${s.neg}<span style="font-size:16px;color:var(--ink-3)"> ▼</span> ${s.pos}<span style="font-size:16px;color:var(--pos)"> ▲</span>${s.neu?` <span style="font-size:16px;color:var(--ink-3)">·${s.neu} N</span>`:''}</div><div class="l">Negativos / Positivos${s.neu?' / Neutros':''}</div></div>
     ${M.statTiles(s).map(t=>`<div class="stat ${t.cls}"><span class="bar"></span><div class="v">${t.v}</div><div class="l">${esc(t.l)}</div></div>`).join('')}
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="hd"><h3>Resumen por etapa del proyecto</h3><div style="display:flex;gap:6px">${Results.dlBtn('resumen_etapa')}<button class="btn ghost sm" onclick="Results.sumCSV('stage')">↧ CSV</button></div></div><div class="bd" style="padding:0"><div style="overflow-x:auto">${Results.summaryTable('ETAPA DEL PROYECTO',Results._gStage())}</div></div></div>
+    <div class="card"><div class="hd"><h3>Resumen por componente ambiental</h3><div style="display:flex;gap:6px">${Results.dlBtn('resumen_componente')}<button class="btn ghost sm" onclick="Results.sumCSV('comp')">↧ CSV</button></div></div><div class="bd" style="padding:0"><div style="overflow-x:auto">${Results.summaryTable('COMPONENTE AMBIENTAL',Results._gComp())}</div></div></div>
   </div>
 
   ${M.family==='leopold'?`<div class="card"><div class="hd"><h3>Dispersión Magnitud–Importancia</h3>${Results.dlBtn('dispersion_mi')}</div><div class="bd">
@@ -3485,22 +4042,46 @@ Screens.results=function(){
         <p class="muted small" style="margin:8px 0 0">Rojo = negativo · gris = sin cambio · verde = positivo (la intensidad del color indica la severidad). Se muestran las 11 bandas en orden para leer el perfil ambiental completo.</p>
       </div></div>`:
       `<div class="card"><div class="hd"><h3>Distribución por significancia</h3>${Results.dlBtn('distribucion')}</div><div class="bd" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-        ${Chart.donut(clsData)}
-        <div style="flex:1;min-width:180px">${Chart.bar(clsData,{w:300,padL:90})}</div>
+        ${Chart.donut(distData)}
+        <div style="flex:1;min-width:180px">${Chart.bar(distData,{w:300,padL:90})}</div>
       </div></div>`}
-    <div class="card"><div class="hd"><h3>Impactos por etapa</h3>${stageRows.length?Results.dlBtn('por_etapa'):''}</div><div class="bd">
-      ${stageRows.length?Chart.stacked(stageRows,clsCats,{padL:150})+Chart.legend(clsCats):'<p class="muted small">Sin datos por etapa.</p>'}
+    <div class="card"><div class="hd"><h3>Impactos por etapa</h3>${stkStage.length?Results.dlBtn('por_etapa'):''}</div><div class="bd">
+      ${stkStage.length?Chart.stacked(stkStage,stkCats,{padL:150})+Chart.legend(stkCats):'<p class="muted small">Sin datos por etapa.</p>'}
     </div></div>
   </div>
 
   <div class="grid2">
-    <div class="card"><div class="hd"><h3>Impactos por medio ambiental</h3>${medRows.length?Results.dlBtn('por_medio'):''}</div><div class="bd">
-      ${medRows.length?Chart.stacked(medRows,clsCats)+Chart.legend(clsCats):'<p class="muted small">Sin datos.</p>'}
+    <div class="card"><div class="hd"><h3>Impactos por medio ambiental</h3>${stkMed.length?Results.dlBtn('por_medio'):''}</div><div class="bd">
+      ${stkMed.length?Chart.stacked(stkMed,stkCats)+Chart.legend(stkCats):'<p class="muted small">Sin datos.</p>'}
     </div></div>
     <div class="card"><div class="hd"><h3>Actividades con más impactos</h3>${Results.dlBtn('por_actividad')}</div><div class="bd">
       ${Chart.bar(actData)}
     </div></div>
   </div>
+
+  <div class="grid2">
+    <div class="card"><div class="hd"><h3>Distribución por significancia (%)</h3>${Results.dlBtn('pie_significancia')}</div><div class="bd">
+      ${Chart.pie(d.sigPie)}
+      <p class="muted small" style="margin:10px 0 0">Porcentaje de impactos valorados por clase. Las clases negativas se muestran por severidad (C compatible · M moderado · S severo · CR crítico) y los positivos aparte (P). Se listan todas las clases aunque estén en 0 %.</p>
+    </div></div>
+    <div class="card"><div class="hd"><h3>Impactos por componente ambiental (%)</h3>${d.compDist.length?Results.dlBtn('pie_componente'):''}</div><div class="bd">
+      ${d.compDist.length?Chart.pie(d.compDist):'<p class="muted small">Sin datos.</p>'}
+      <p class="muted small" style="margin:10px 0 0">Reparto porcentual del total de impactos valorados entre los componentes ambientales presentes.</p>
+    </div></div>
+  </div>
+
+  ${(DB.activities.length&&DB.factors.length)?`<div class="card"><div class="hd"><div style="display:flex;gap:10px;align-items:baseline"><h3>Matriz de significancia</h3><span class="desc">Indicador de clase por actividad × factor</span></div><div style="display:flex;gap:6px"><button class="btn ghost sm" onclick="ClassMatrix.dlPng()">🖼 PNG</button><button class="btn ghost sm" onclick="ClassMatrix.dlXls()">⊞ Excel</button><button class="btn ghost sm" onclick="ClassMatrix.dlCsv()">↧ CSV</button></div></div><div class="bd" style="padding:10px">
+    <style>.cmtx{border-collapse:collapse;font-size:11px}.cmtx th,.cmtx td{border:1px solid #cfd3d8;padding:2px 4px}.cmtx td{width:26px;min-width:26px;text-align:center}.cmtx th.lh,.cmtx th.lh2{font-size:9.5px;font-weight:700;text-transform:uppercase;color:#4A4F56;text-align:center}.cmtx th.act{padding:4px 2px;vertical-align:bottom}.cmtx th.act span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:600;font-size:10px;color:#3A3F45}.cmtx th.med{writing-mode:vertical-rl;transform:rotate(180deg);color:#333;font-size:10px}.cmtx th.comp{color:#333;font-size:10px;max-width:120px}.cmtx th.fac{font-weight:500;white-space:nowrap;font-size:10.5px;color:#1B1E22}</style>
+    <div style="overflow:auto;max-height:540px;border:1px solid var(--line)">${ClassMatrix.htmlTable()}</div>
+    <div class="mtx-legend" style="margin-top:8px;flex-wrap:wrap">
+      <span><span class="sw" style="background:#2E7D46"></span>C · Compatible</span>
+      <span><span class="sw" style="background:#F2C010"></span>M · Moderado</span>
+      <span><span class="sw" style="background:#E8842B"></span>S · Severo</span>
+      <span><span class="sw" style="background:#C0392B"></span>CR · Crítico</span>
+      <span><span class="sw" style="background:#2F86B4"></span>P · Positivo</span>
+    </div>
+    <div class="small muted" style="margin-top:4px">Cada celda muestra la clase del impacto <b>más significativo</b> (mayor |${esc(M.scoreLabel||'I')}|) de esa interacción. Filas agrupadas por medio y componente ambiental; columnas por etapa y componente de obra.</div>
+  </div></div>`:''}
 
   <div class="card"><div class="hd"><div style="display:flex;gap:10px;align-items:baseline"><h3>Matriz final de importancias</h3><span class="desc">Ordenada por |I| descendente</span></div>${Results.dlBtn('matriz_importancias')}</div><div class="bd" style="padding:0">
     <div style="overflow-x:auto"><table class="tbl"><thead><tr>
@@ -3560,11 +4141,12 @@ const Export={
   _base(){ return (DB.project.code||DB.project.name||'valia').replace(/[^\w\-]+/g,'_'); },
   matrixCSV(){
     const M=getMethod();
-    const head=['ID','Impacto','Etapa','Actividad','Factor','Naturaleza',...M.criteria.map(c=>c.code),'I','|I|','Clasificacion'];
+    const head=['ID','Impacto','Etapa','Actividad','Factor','Medio','Componente','Naturaleza',...M.criteria.map(c=>c.code),'I','|I|','Clasificacion'];
     const rows=[head];
     DB.impacts.forEach(i=>{const as=Data.initialAssess(i.id);if(!as||!as.complete)return;
       const a=Data.activity(i.activity_id),f=Data.factor(i.factor_id),st=a?Data.stageOf(a):null;
-      rows.push([i.id,i.name,st?st.name:'',a?a.name:'',f?f.name:'',i.nature==='POS'?'Positivo':'Negativo',
+      const medio=f?(Catalog.medioLabel(f.medium)||''):''; const comp=f?(f.component||''):'';
+      rows.push([i.id,i.name,st?st.name:'',a?a.name:'',f?f.name:'',medio,comp,i.nature==='POS'?'Positivo':'Negativo',
         ...M.criteria.map(c=>{const e=as.criteria[c.code]||{};return (e.value||0)+(e.modifier||0);}),
         as.score,as.abs,M.clsInfo(as.cls).label]);
     });
@@ -3586,7 +4168,159 @@ const Export={
       rows.push([Data.factorLabel(f),...DB.activities.map(a=>{const it=Data.interaction(a.id,f.id);const n=Data.impactsOf(a.id,f.id).length;return it&&it.exists?(n||'X'):'';})]);
     });
     this._dl(this._base()+'_interaccion.csv',this._csv(rows)); Modal.close();
+  },
+  /* ---- Exportación de la matriz de interacción completa (PNG alta calidad / Excel con colores) ---- */
+  _matrixData(){
+    const acts=Data.activitiesOrdered(); const facts=DB.factors.slice();
+    const runsBy=(keyFn,labelFn)=>{const r=[];acts.forEach(a=>{const k=keyFn(a);const last=r[r.length-1];if(last&&last.k===k)last.span++;else r.push({k,span:1,label:labelFn(a)});});return r;};
+    const stageRuns=runsBy(a=>{const s=Data.stageOf(a);return s?s.id:'__';},a=>{const s=Data.stageOf(a);return s?s.name:'(sin etapa)';});
+    const compRuns=runsBy(a=>{const c=Data.componentOf(a);return c?c.id:'__';},a=>{const c=Data.componentOf(a);return c?c.name:'(sin componente)';});
+    const colSum={}; acts.forEach(a=>colSum[a.id]=0); let grand=0;
+    const rows=facts.map(f=>{ let rowSum=0;
+      const cells=acts.map(a=>{const it=Data.interaction(a.id,f.id);const on=it&&it.exists;const imps=Data.impactsOf(a.id,f.id);
+        rowSum+=imps.length;colSum[a.id]+=imps.length;let hasN=false,hasP=false;imps.forEach(im=>{im.nature==='POS'?hasP=true:hasN=true;});
+        const kind=imps.length?(hasN&&hasP?'mix':hasP?'pos':'neg'):(on?'on':'');
+        return {kind,val:imps.length?String(imps.length):(on?'✓':'')};});
+      grand+=rowSum; return {label:Data.factorLabel(f),cells,rowSum};});
+    return {acts,facts,stageRuns,compRuns,rows,colSum,grand};
+  },
+  matrixSVGFull(){
+    const {acts,facts,stageRuns,compRuns,rows,colSum,grand}=this._matrixData();
+    const kind={neg:{bg:'#F1D7D7',fg:'#9E2A2A'},pos:{bg:'#D7E3EF',fg:'#1F5A82'},mix:{bg:'#E1D8EC',fg:'#5B3E86'},on:{bg:'#E7E3DA',fg:'#4A4F56'}};
+    const padL=232,colW=34,sumW=42,rowH=22,grpH=22,pad=14,titleH=26;
+    const maxAct=Math.max(6,...acts.map(a=>String(a.name).length));
+    const actH=Math.min(220,Math.round(maxAct*6.0))+14;
+    const nC=acts.length, gridW=padL+nC*colW+sumW, headTop=titleH+pad, actY=headTop+grpH*2, bodyTop=actY+actH;
+    const W=pad*2+gridW, H=bodyTop+(facts.length+1)*rowH+pad, X0=pad;
+    const colX=i=>X0+padL+i*colW;
+    const trunc=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s;};
+    let g=`<rect width="${W}" height="${H}" fill="#ffffff"/><text x="${X0}" y="18" style="font-family:Georgia,serif;font-size:15px;font-weight:700;fill:#0A4744">Matriz de interacción actividad × factor</text>`;
+    const drawRuns=(runs,y,corner,bg)=>{let out=`<rect x="${X0}" y="${y}" width="${padL}" height="${grpH}" fill="${bg}" stroke="#E5E2DB"/><text x="${X0+8}" y="${y+grpH/2+3}" style="font-size:10px;font-weight:700;fill:#6B7280;font-family:system-ui,Arial">${esc(corner)}</text>`;
+      let cx=X0+padL; runs.forEach(r=>{const w=r.span*colW;out+=`<rect x="${cx}" y="${y}" width="${w}" height="${grpH}" fill="${bg}" stroke="#E5E2DB"/><text x="${cx+w/2}" y="${y+grpH/2+3}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#4A4F56;font-family:system-ui,Arial">${esc(trunc(r.label,Math.max(3,Math.floor(w/6.2))))}</text>`;cx+=w;});
+      out+=`<rect x="${cx}" y="${y}" width="${sumW}" height="${grpH}" fill="${bg}" stroke="#E5E2DB"/>`; return out;};
+    g+=drawRuns(stageRuns,headTop,'Etapa','#F0EEE8');
+    g+=drawRuns(compRuns,headTop+grpH,'Componente','#F6F4EF');
+    g+=`<rect x="${X0}" y="${actY}" width="${padL}" height="${actH}" fill="#FAF9F6" stroke="#E5E2DB"/><text x="${X0+8}" y="${actY+actH-7}" style="font-size:10px;font-weight:700;fill:#6B7280;font-family:system-ui,Arial">Factor \\ Actividad</text>`;
+    acts.forEach((a,i)=>{const x=colX(i);g+=`<rect x="${x}" y="${actY}" width="${colW}" height="${actH}" fill="#FAF9F6" stroke="#E5E2DB"/>`;
+      const tx=x+colW/2+3,ty=actY+actH-6;g+=`<text x="${tx}" y="${ty}" transform="rotate(-90 ${tx} ${ty})" text-anchor="start" style="font-size:10px;fill:#3A3F45;font-family:system-ui,Arial">${esc(trunc(a.name,Math.floor((actH-10)/5.6)))}</text>`;});
+    g+=`<rect x="${colX(nC)}" y="${actY}" width="${sumW}" height="${actH}" fill="#FAF9F6" stroke="#E5E2DB"/><text x="${colX(nC)+sumW/2}" y="${actY+actH-7}" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#6B7280;font-family:system-ui,Arial">Σ</text>`;
+    let y=bodyTop;
+    rows.forEach(r=>{
+      g+=`<rect x="${X0}" y="${y}" width="${padL}" height="${rowH}" fill="#ffffff" stroke="#E5E2DB"/><text x="${X0+8}" y="${y+rowH/2+3}" style="font-size:10px;fill:#1B1E22;font-family:system-ui,Arial">${esc(trunc(r.label,Math.floor((padL-14)/5.6)))}</text>`;
+      r.cells.forEach((c,i)=>{const x=colX(i);const k=c.kind?kind[c.kind]:null;g+=`<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" fill="${k?k.bg:'#ffffff'}" stroke="#E5E2DB"/>`;
+        if(c.val!=='')g+=`<text x="${x+colW/2}" y="${y+rowH/2+3}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${k?k.fg:'#4A4F56'};font-family:system-ui,Arial">${esc(c.val)}</text>`;});
+      g+=`<rect x="${colX(nC)}" y="${y}" width="${sumW}" height="${rowH}" fill="#F7F9FB" stroke="#E5E2DB"/>`+(r.rowSum?`<text x="${colX(nC)+sumW/2}" y="${y+rowH/2+3}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#1B1E22;font-family:system-ui,Arial">${r.rowSum}</text>`:'');
+      y+=rowH;});
+    g+=`<rect x="${X0}" y="${y}" width="${padL}" height="${rowH}" fill="#F1F3F5" stroke="#E5E2DB"/><text x="${X0+8}" y="${y+rowH/2+3}" style="font-size:10px;font-weight:700;fill:#4A4F56;font-family:system-ui,Arial">Σ actividad</text>`;
+    acts.forEach((a,i)=>{const x=colX(i);g+=`<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" fill="#F1F3F5" stroke="#E5E2DB"/>`+(colSum[a.id]?`<text x="${x+colW/2}" y="${y+rowH/2+3}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#1B1E22;font-family:system-ui,Arial">${colSum[a.id]}</text>`:'');});
+    g+=`<rect x="${colX(nC)}" y="${y}" width="${sumW}" height="${rowH}" fill="#E7ECF1" stroke="#E5E2DB"/>`+(grand?`<text x="${colX(nC)+sumW/2}" y="${y+rowH/2+3}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#0A4744;font-family:system-ui,Arial">${grand}</text>`:'');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
+  },
+  async matrixPng(){
+    if(!DB.activities.length||!DB.factors.length){Toast.show('Faltan actividades o factores','warn');return;}
+    try{ Toast.show('Generando imagen…','info');
+      const blob=await ImgExport.svgToPngBlob(this.matrixSVGFull(),2.4);
+      ImgExport.downloadBlob(blob,this._base()+'_matriz_interaccion.png'); Toast.show('Imagen de la matriz descargada');
+    }catch(e){ Toast.show('No se pudo generar la imagen','err'); }
+  },
+  matrixXls(){
+    if(!DB.activities.length||!DB.factors.length){Toast.show('Faltan actividades o factores','warn');return;}
+    const {acts,stageRuns,compRuns,rows,colSum,grand}=this._matrixData(); const E=PMAExport._esc;
+    const kc={neg:'#F1D7D7',pos:'#D7E3EF',mix:'#E1D8EC',on:'#E7E3DA'},kf={neg:'#9E2A2A',pos:'#1F5A82',mix:'#5B3E86',on:'#4A4F56'};
+    const H=['<table>'];
+    H.push('<tr><th bgcolor="#e9e6df">Etapa</th>'+stageRuns.map(r=>`<th colspan="${r.span}" bgcolor="#efece5">${E(r.label)}</th>`).join('')+'<th bgcolor="#e9e6df"></th></tr>');
+    H.push('<tr><th bgcolor="#e9e6df">Componente</th>'+compRuns.map(r=>`<th colspan="${r.span}" bgcolor="#f3f1eb">${E(r.label)}</th>`).join('')+'<th bgcolor="#e9e6df"></th></tr>');
+    H.push('<tr><th bgcolor="#e9e6df">Factor \\ Actividad</th>'+acts.map(a=>`<th bgcolor="#e9e6df">${E(a.name)}</th>`).join('')+'<th bgcolor="#e9e6df">Σ</th></tr>');
+    rows.forEach(r=>{H.push('<tr><td style="text-align:left;font-weight:bold">'+E(r.label)+'</td>'+r.cells.map(c=>c.kind?`<td bgcolor="${kc[c.kind]}" style="text-align:center;color:${kf[c.kind]};font-weight:bold">${E(c.val)}</td>`:'<td></td>').join('')+`<td style="text-align:center;font-weight:bold">${r.rowSum||''}</td></tr>`);});
+    H.push('<tr><td bgcolor="#f1f3f5" style="font-weight:bold">Σ actividad</td>'+acts.map(a=>`<td bgcolor="#f1f3f5" style="text-align:center;font-weight:bold">${colSum[a.id]||''}</td>`).join('')+`<td bgcolor="#e7ecf1" style="text-align:center;font-weight:bold">${grand||''}</td></tr>`);
+    H.push('</table>');
+    Export._dl(Export._base()+'_matriz_interaccion.xls',PMAExport._xls('Matriz de interacción',H.join('')),'application/vnd.ms-excel');
+    Toast.show('Excel de la matriz descargado');
   }
+};
+
+/* ============================================================
+   Matriz de significancia (indicador de clase por celda)
+   Filas: Medio › Componente ambiental › Factor · Columnas: Etapa › Componente de obra › Actividad
+   Cada celda = clase del impacto más significativo (mayor |I|). Descargable en PNG / Excel / CSV.
+   ============================================================ */
+const CM_BG={compat:'#2E7D46',moder:'#F2C010',sever:'#E8842B',critic:'#C0392B',pos:'#2F86B4',neu:'#9AA0A6'};
+const CM_FG={compat:'#ffffff',moder:'#1a1a1a',sever:'#ffffff',critic:'#ffffff',pos:'#ffffff',neu:'#ffffff'};
+const CM_CODE={compat:'C',moder:'M',sever:'S',critic:'CR',pos:'P',neu:'·'};
+const ClassMatrix={
+  _ord(f){let mi=99,ci=999;if(f.medium){const m=CATALOG.medios.findIndex(x=>x.c===f.medium);if(m>=0)mi=m;}if(f.component){const idx=CATALOG.componentes.findIndex(x=>x.n===f.component);if(idx>=0)ci=idx;}return {mi,ci,comp:f.component||'',fac:String(Data.factorLabel(f))};},
+  data(){
+    const M=getMethod(); const acts=Data.activitiesOrdered();
+    const runsBy=(arr,keyFn,labelFn)=>{const r=[];arr.forEach((a,idx)=>{const k=keyFn(a);const last=r[r.length-1];if(last&&last.k===k){last.span++;}else r.push({k,span:1,label:labelFn(a),start:idx});});return r;};
+    const colStage=runsBy(acts,a=>{const s=Data.stageOf(a);return s?s.id:'__';},a=>{const s=Data.stageOf(a);return s?s.name:'(sin etapa)';});
+    const colComp=runsBy(acts,a=>{const c=Data.componentOf(a);return c?c.id:'__';},a=>{const c=Data.componentOf(a);return c?c.name:'(sin componente)';});
+    const facts=DB.factors.slice().sort((a,b)=>{const ka=this._ord(a),kb=this._ord(b);return ka.mi-kb.mi||ka.ci-kb.ci||ka.comp.localeCompare(kb.comp)||ka.fac.localeCompare(kb.fac);});
+    const medioRuns=runsBy(facts,f=>f.medium||'__',f=>Catalog.medioLabel(f.medium)||'(sin medio)');
+    const compRuns=runsBy(facts,f=>(f.medium||'')+'|'+(f.component||'__'),f=>f.component||'(sin componente)');
+    return {M,acts,colStage,colComp,facts,medioRuns,compRuns};
+  },
+  cell(a,f){
+    const imps=Data.impactsOf(a.id,f.id).map(i=>({i,as:Data.initialAssess(i.id)})).filter(x=>x.as&&x.as.complete);
+    if(!imps.length)return null;
+    imps.sort((x,y)=>(y.as.abs||0)-(x.as.abs||0));
+    const top=imps[0]; const cls=(getMethod().clsInfo(top.as.cls)||{}).cls;
+    let bucket=(top.i.nature==='POS'||cls==='pos')?'pos':(cls||'neu'); if(!CM_CODE[bucket])bucket='neu';
+    return {bucket,code:CM_CODE[bucket],n:imps.length};
+  },
+  htmlTable(){
+    const {acts,colStage,colComp,facts,medioRuns,compRuns}=this.data(); const E=esc;
+    const cs=b=>`background:${CM_BG[b]};color:${CM_FG[b]};text-align:center;font-weight:bold`;
+    let h='<table class="cmtx" cellspacing="0">';
+    h+='<tr><th class="lh" colspan="3" style="background:#dfe7f3">ETAPA DEL PROYECTO</th>'+colStage.map(r=>`<th colspan="${r.span}" style="background:#dfe7f3">${E(r.label)}</th>`).join('')+'</tr>';
+    h+='<tr><th class="lh" colspan="3" style="background:#eaeef6">COMPONENTE DEL PROYECTO</th>'+colComp.map(r=>`<th colspan="${r.span}" style="background:#eaeef6">${E(r.label)}</th>`).join('')+'</tr>';
+    h+='<tr><th class="lh2" style="background:#eef0f2">Medio</th><th class="lh2" style="background:#eef0f2">Componente ambiental</th><th class="lh2" style="background:#eef0f2">Factor ambiental</th>'+acts.map(a=>`<th class="act" style="background:#eef0f2" title="${E(a.name)}"><span>${E(a.name)}</span></th>`).join('')+'</tr>';
+    const medStart={};medioRuns.forEach(r=>medStart[r.start]=r); const compStart={};compRuns.forEach(r=>compStart[r.start]=r);
+    facts.forEach((f,ri)=>{ h+='<tr>';
+      if(medStart[ri])h+=`<th class="med" rowspan="${medStart[ri].span}" style="background:#f1f3f5;font-weight:bold;text-align:center">${E(medStart[ri].label)}</th>`;
+      if(compStart[ri])h+=`<th class="comp" rowspan="${compStart[ri].span}" style="background:#f6f7f9;font-weight:bold">${E(compStart[ri].label)}</th>`;
+      h+=`<th class="fac" style="background:#ffffff;text-align:left">${E(Data.factorLabel(f))}</th>`;
+      acts.forEach(a=>{const c=this.cell(a,f);h+= c?`<td style="${cs(c.bucket)}" title="${c.n} impacto(s)">${c.code}</td>`:'<td></td>';});
+      h+='</tr>';});
+    h+='</table>'; return h;
+  },
+  csvRows(){
+    const {acts,facts,medioRuns,compRuns}=this.data();
+    const at=(runs,idx)=>{let lab='';runs.forEach(r=>{if(idx>=r.start&&idx<r.start+r.span)lab=r.label;});return lab;};
+    const rows=[['Medio','Componente ambiental','Factor ambiental',...acts.map(a=>a.name)]];
+    facts.forEach((f,ri)=>{rows.push([at(medioRuns,ri),at(compRuns,ri),Data.factorLabel(f),...acts.map(a=>{const c=this.cell(a,f);return c?c.code:'';})]);});
+    return rows;
+  },
+  svg(){
+    const {acts,colStage,colComp,facts,medioRuns,compRuns}=this.data();
+    const trunc=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s;};
+    const wMed=26,wComp=118,wFac=180,colW=30,rowH=20,grpH=22,pad=14,titleH=26,legendH=24;
+    const maxAct=Math.max(6,...acts.map(a=>String(a.name).length));
+    const actH=Math.min(230,Math.round(maxAct*5.8))+14;
+    const nC=acts.length, leftW=wMed+wComp+wFac, gridW=leftW+nC*colW;
+    const headTop=titleH+pad, actY=headTop+grpH*2, bodyTop=actY+actH;
+    const W=pad*2+gridW, H=bodyTop+facts.length*rowH+legendH+pad, X0=pad;
+    const colX=i=>X0+leftW+i*colW;
+    let g=`<rect width="${W}" height="${H}" fill="#ffffff"/><text x="${X0}" y="18" style="font-family:Georgia,serif;font-size:15px;font-weight:700;fill:#0A4744">Matriz de significancia por actividad y factor</text>`;
+    const grpRow=(y,leftLabel,runs,bg)=>{let out=`<rect x="${X0}" y="${y}" width="${leftW}" height="${grpH}" fill="${bg}" stroke="#C9CDD3"/><text x="${X0+8}" y="${y+grpH/2+3}" style="font-size:9.5px;font-weight:700;fill:#4A4F56;font-family:system-ui,Arial">${esc(leftLabel)}</text>`;let cx=X0+leftW;runs.forEach(r=>{const w=r.span*colW;out+=`<rect x="${cx}" y="${y}" width="${w}" height="${grpH}" fill="${bg}" stroke="#C9CDD3"/><text x="${cx+w/2}" y="${y+grpH/2+3}" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#3A3F45;font-family:system-ui,Arial">${esc(trunc(r.label,Math.max(3,Math.floor(w/5.6))))}</text>`;cx+=w;});return out;};
+    g+=grpRow(headTop,'ETAPA DEL PROYECTO',colStage,'#DFE7F3');
+    g+=grpRow(headTop+grpH,'COMPONENTE DEL PROYECTO',colComp,'#EAEEF6');
+    g+=`<rect x="${X0}" y="${actY}" width="${wMed}" height="${actH}" fill="#EEF0F2" stroke="#C9CDD3"/><text x="${X0+wMed/2+3}" y="${actY+actH-6}" transform="rotate(-90 ${X0+wMed/2+3} ${actY+actH-6})" text-anchor="start" style="font-size:9.5px;font-weight:700;fill:#4A4F56;font-family:system-ui,Arial">Medio</text>`;
+    g+=`<rect x="${X0+wMed}" y="${actY}" width="${wComp}" height="${actH}" fill="#EEF0F2" stroke="#C9CDD3"/><text x="${X0+wMed+wComp/2}" y="${actY+actH-8}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#4A4F56;font-family:system-ui,Arial">Componente ambiental</text>`;
+    g+=`<rect x="${X0+wMed+wComp}" y="${actY}" width="${wFac}" height="${actH}" fill="#EEF0F2" stroke="#C9CDD3"/><text x="${X0+wMed+wComp+8}" y="${actY+actH-8}" style="font-size:9.5px;font-weight:700;fill:#4A4F56;font-family:system-ui,Arial">Factor ambiental</text>`;
+    acts.forEach((a,i)=>{const x=colX(i);g+=`<rect x="${x}" y="${actY}" width="${colW}" height="${actH}" fill="#EEF0F2" stroke="#C9CDD3"/>`;const tx=x+colW/2+3,ty=actY+actH-6;g+=`<text x="${tx}" y="${ty}" transform="rotate(-90 ${tx} ${ty})" text-anchor="start" style="font-size:9.5px;fill:#3A3F45;font-family:system-ui,Arial">${esc(trunc(a.name,Math.floor((actH-10)/5.4)))}</text>`;});
+    const drawSpan=(runs,x,w,vertical)=>{runs.forEach(r=>{const y=bodyTop+r.start*rowH,hh=r.span*rowH;g+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#F3F4F6" stroke="#C9CDD3"/>`;const cxp=x+w/2,cyp=y+hh/2;if(vertical){g+=`<text x="${cxp}" y="${cyp}" transform="rotate(-90 ${cxp} ${cyp})" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#333;font-family:system-ui,Arial">${esc(trunc(r.label,Math.floor((hh-6)/5.4)))}</text>`;}else{g+=`<text x="${x+5}" y="${cyp+3}" style="font-size:9px;font-weight:700;fill:#333;font-family:system-ui,Arial">${esc(trunc(r.label,Math.floor((w-8)/5.2)))}</text>`;}});};
+    drawSpan(medioRuns,X0,wMed,true); drawSpan(compRuns,X0+wMed,wComp,false);
+    facts.forEach((f,ri)=>{const y=bodyTop+ri*rowH;
+      g+=`<rect x="${X0+wMed+wComp}" y="${y}" width="${wFac}" height="${rowH}" fill="#ffffff" stroke="#C9CDD3"/><text x="${X0+wMed+wComp+6}" y="${y+rowH/2+3}" style="font-size:9px;fill:#1B1E22;font-family:system-ui,Arial">${esc(trunc(Data.factorLabel(f),Math.floor((wFac-10)/5.0)))}</text>`;
+      acts.forEach((a,i)=>{const x=colX(i);const c=this.cell(a,f);if(c){g+=`<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" fill="${CM_BG[c.bucket]}" stroke="#ffffff"/><text x="${x+colW/2}" y="${y+rowH/2+3}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:${CM_FG[c.bucket]};font-family:system-ui,Arial">${c.code}</text>`;}else{g+=`<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" fill="#ffffff" stroke="#EDEEF0"/>`;}});});
+    // leyenda
+    let lx=X0, ly=bodyTop+facts.length*rowH+16; const leg=[['C','compat','Compatible'],['M','moder','Moderado'],['S','sever','Severo'],['CR','critic','Crítico'],['P','pos','Positivo']];
+    leg.forEach(([code,b,lab])=>{g+=`<rect x="${lx}" y="${ly-11}" width="14" height="14" fill="${CM_BG[b]}"/><text x="${lx+18}" y="${ly}" style="font-size:10px;fill:#3A3F45;font-family:system-ui,Arial">${code} · ${lab}</text>`;lx+=Math.round((code.length+lab.length)*6.0)+40;});
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
+  },
+  dlXls(){ if(!DB.activities.length||!DB.factors.length){Toast.show('Faltan actividades o factores','warn');return;} Export._dl(Export._base()+'_matriz_significancia.xls',PMAExport._xls('Matriz de significancia',this.htmlTable()),'application/vnd.ms-excel'); Toast.show('Excel de significancia descargado'); },
+  dlCsv(){ if(!DB.factors.length){Toast.show('Sin factores','warn');return;} Export._dl(Export._base()+'_matriz_significancia.csv',Export._csv(this.csvRows())); Toast.show('CSV descargado'); },
+  async dlPng(){ if(!DB.activities.length||!DB.factors.length){Toast.show('Faltan actividades o factores','warn');return;} try{Toast.show('Generando imagen…','info');const blob=await ImgExport.svgToPngBlob(this.svg(),2.4);ImgExport.downloadBlob(blob,Export._base()+'_matriz_significancia.png');Toast.show('Imagen de significancia descargada');}catch(e){Toast.show('No se pudo generar la imagen','err');} }
 };
 
 /* ============================================================
@@ -3671,6 +4405,7 @@ const Report={
   _h(n,t){return `<h2 class="rsec"><span class="rn">${n}</span>${esc(t)}</h2>`;},
   _cover(p,M,dt){
     return `<div class="rcover">
+      <img class="rc-logo" src="${VALIA_LOGO}" alt="VALIA">
       <div class="rc-tag">Manifestación de Impacto Ambiental · Capítulo de evaluación</div>
       <h1 class="rc-title">${esc(p.name||'Proyecto sin nombre')}</h1>
       <div class="rc-sub">Identificación, caracterización y valoración de impactos ambientales</div>
@@ -3679,7 +4414,7 @@ const Report={
            ['Tipo de obra',p.type],['Modalidad',p.modality],['Ubicación',[p.locality,p.municipality,p.state].filter(Boolean).join(', ')],
            ['Coordenadas',(p.latitude&&p.longitude)?`${p.latitude}, ${p.longitude} (${p.crs})`:''],['Sistema ambiental',p.environmental_system],
            ['Área del proyecto',p.project_area?p.project_area+' ha':''],['Área de influencia',p.influence_area?p.influence_area+' ha':''],
-           ['Responsable de la evaluación',p.responsible],['Método de evaluación',`${M.name} · ${M.id} v${M.version}`],['Fecha de emisión',dt]]
+           ['Responsable de la evaluación',p.responsible],['Cédula profesional',p.cedula],['Método de evaluación',`${M.name} · ${M.id} v${M.version}`],['Fecha de emisión',dt]]
           .filter(r=>r[1]).map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}
       </tbody></table>
     </div>`;
@@ -3859,7 +4594,7 @@ const Report={
     return `<section class="rblock">${Report._h('11','Conclusiones')}
       <p>La evaluación mediante ${esc(M.name)} identificó ${s.total} impacto(s), de los cuales ${s.valuedN} fueron valorados: ${s.neg} negativo(s), ${s.pos} positivo(s)${s.neu?' y '+s.neu+' neutro(s)':''}. La distribución por significancia es: ${distr}. La clase predominante es ${dom.toLowerCase()}.</p>
       <p>${pri?`Se identificaron ${pri} impacto(s) negativo(s) de significancia severa o crítica que concentran las medidas ambientales propuestas.`:'No se identificaron impactos negativos severos o críticos.'} ${DB.measures.length?`Se proponen ${DB.measures.length} medida(s) ambiental(es) para el manejo de los impactos.`:''} El presente análisis conserva la trazabilidad completa de cada valoración —dato, criterio, justificación, evidencia y versión metodológica— conforme a los requisitos de un estudio de impacto ambiental reproducible.</p>
-      <div class="rsign"><div class="rsign-line">${esc(DB.project.responsible||'')}</div><div class="rsign-lbl">Responsable de la evaluación ambiental</div></div>
+      <div class="rsign"><div class="rsign-line">${esc(DB.project.responsible||'')}</div><div class="rsign-lbl">Responsable de la evaluación ambiental${DB.project.cedula?`<br>Cédula profesional: ${esc(DB.project.cedula)}`:''}</div></div>
     </section>`;
   }
 };
@@ -3891,9 +4626,10 @@ document.addEventListener('DOMContentLoaded',boot);
 #reportDoc{background:#fff;color:#15181B;font-family:var(--serif);font-size:12.5px;line-height:1.55}
 .rdoc{padding:34px 40px}
 .rdoc h1,.rdoc h2,.rdoc h3{font-family:var(--serif)}
-.rcover{border-bottom:3px double var(--brand);padding-bottom:22px;margin-bottom:26px}
-.rc-tag{font-family:var(--sans);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brand-d);margin-bottom:10px}
-.rc-title{font-size:28px;line-height:1.15;margin-bottom:6px;color:#15181B}
+.rcover{border-bottom:3px double var(--brand);padding-bottom:22px;margin-bottom:26px;position:relative}
+.rc-logo{position:absolute;top:0;right:0;width:150px;height:auto;border-radius:4px}
+.rc-tag{font-family:var(--sans);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brand-d);margin-bottom:10px;padding-right:170px}
+.rc-title{font-size:28px;line-height:1.15;margin-bottom:6px;color:#15181B;padding-right:170px}
 .rc-sub{font-size:14px;color:var(--ink-2);font-style:italic;margin-bottom:20px}
 .rc-meta{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:12px}
 .rc-meta th{text-align:left;width:230px;padding:5px 12px 5px 0;color:var(--ink-2);font-weight:600;vertical-align:top;border-bottom:1px solid var(--line-2)}
